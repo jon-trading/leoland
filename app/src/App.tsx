@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DecisionCard } from './components/DecisionCard';
 import { MapCard } from './components/MapCard';
 import { MetricPill } from './components/MetricPill';
+import { ReadmePage } from './ReadmePage';
 import { ReflectionCard } from './components/ReflectionCard';
 import { applyScenarioOption, canAdvance, createNewSession } from './game/engine';
 import {
@@ -23,6 +24,11 @@ import {
 import { MetricKey, RegionState, ScenarioOption, WorldState } from './game/types';
 
 type ScreenKey = 'home' | 'region' | 'decision' | 'reflection';
+type ViewKey = 'play' | 'readme';
+
+function viewFromHash(hash: string): ViewKey {
+  return hash === '#readme' ? 'readme' : 'play';
+}
 
 const primaryMetrics: Array<{ key: MetricKey; label: string }> = [
   { key: 'happiness', label: 'Happiness' },
@@ -38,6 +44,7 @@ const primaryMetrics: Array<{ key: MetricKey; label: string }> = [
 
 export default function App() {
   const [screen, setScreen] = useState<ScreenKey>('home');
+  const [view, setView] = useState<ViewKey>(() => viewFromHash(window.location.hash));
   const [world, setWorld] = useState<WorldState>(() => createNewSession());
   const [lastReflection, setLastReflection] = useState('Start a run and discover what sort of steward you become under real pressure.');
   const [lastDelta, setLastDelta] = useState<Array<{ label: string; delta: number }>>([]);
@@ -56,6 +63,18 @@ export default function App() {
   const confidentInstitutions = useMemo(() => strongestInstitutions(world.institutions), [world.institutions]);
   const spotlightInstitution = useMemo(() => institutionSpotlight(world), [world]);
   const topIssues = useMemo(() => mostImportantIssues(world), [world]);
+
+  useEffect(() => {
+    const onHashChange = () => setView(viewFromHash(window.location.hash));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  function selectView(next: ViewKey) {
+    setView(next);
+    const hash = next === 'readme' ? '#readme' : '';
+    window.history.replaceState(null, '', `${window.location.pathname}${hash}`);
+  }
 
   function selectRegion(regionId: string) {
     setWorld((current) => ({ ...current, selectedRegionId: regionId }));
@@ -82,6 +101,25 @@ export default function App() {
   return (
     <div className="mobile-scene">
       <div className="mobile-shell">
+        <div className="view-toggle-bar">
+          <button
+            type="button"
+            className={`view-toggle-bar__button ${view === 'play' ? 'is-active' : ''}`}
+            onClick={() => selectView('play')}
+          >
+            Experience
+          </button>
+          <button
+            type="button"
+            className={`view-toggle-bar__button ${view === 'readme' ? 'is-active' : ''}`}
+            onClick={() => selectView('readme')}
+          >
+            README
+          </button>
+        </div>
+
+        {view === 'readme' ? <ReadmePage /> : (
+          <>
         <header className="hero-card">
           <div>
             <p className="eyebrow">Leoland</p>
@@ -381,6 +419,8 @@ export default function App() {
           <button className={screen === 'decision' ? 'active' : ''} onClick={() => setScreen('decision')} disabled={!activeScenario}>Decision</button>
           <button className={screen === 'reflection' ? 'active' : ''} onClick={() => setScreen('reflection')}>Reflection</button>
         </nav>
+        </>
+        )}
       </div>
     </div>
   );
