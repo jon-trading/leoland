@@ -43,6 +43,31 @@ small { color: var(--muted-2); line-height: 1.45; }
   gap: 16px;
 }
 
+.view-toggle-bar {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 999px;
+  background: rgba(8, 23, 31, 0.72);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.view-toggle-bar__button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.view-toggle-bar__button.is-active {
+  background: rgba(255, 211, 99, 0.16);
+  border-color: rgba(255, 211, 99, 0.26);
+  color: var(--gold);
+}
+
 .hero-card,
 .panel,
 .decision-card,
@@ -268,6 +293,58 @@ small { color: var(--muted-2); line-height: 1.45; }
   opacity: 0.45;
 }
 .bottom-nav button.active { background: rgba(255, 211, 99, 0.16); color: var(--gold); }
+
+.leoland-readme {
+  display: grid;
+  gap: 16px;
+}
+
+.leoland-readme__panel {
+  display: grid;
+  gap: 12px;
+}
+
+.leoland-readme__heading h2,
+.leoland-readme__panel h3,
+.leoland-readme__panel h4 {
+  margin: 0;
+}
+
+.leoland-readme__panel h3 {
+  color: var(--gold);
+}
+
+.leoland-readme__panel h4 {
+  color: var(--sky);
+}
+
+.leoland-readme__paragraph {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.leoland-readme__list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+  color: var(--muted);
+}
+
+.leoland-readme__code {
+  margin: 0;
+  overflow-x: auto;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leoland-readme__panel code {
+  font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  color: var(--gold);
+}
 
 @media (min-width: 720px) {
   .panel-grid { grid-template-columns: 1fr 1fr; }
