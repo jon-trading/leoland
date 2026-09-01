@@ -1,0 +1,425 @@
+rail_network:
+  version: v1
+  mainline:
+    name: Leoland Mainline
+    description: Primary national railway corridor (31 stations) linking Leoland and
+      Tact. Shared high-capacity infrastructure for multiple service layers. Realistic
+      operations, not repeating metro.
+    max_operating_speed_kmh: 250
+    design_speed_kmh: 300
+    route_order:
+    - leoland_central
+    - leoland_west
+    - gatesford
+    - leoland_city_airport
+    - kn_berta
+    - leoland_bridge
+    - bridgeford
+    - moorstone
+    - seven_ways
+    - killington
+    - wethersfield
+    - woop
+    - proton
+    - hamilton
+    - darnton
+    - yarnton_by_darnton
+    - littledale
+    - peverley
+    - overton
+    - everly
+    - glorious_knight
+    - newcombe
+    - crookhorn
+    - exford
+    - langstone
+    - jernton
+    - wolldon
+    - tact_airfield
+    - grey_hill
+    - tact_east
+    - tact_central
+    stations:
+      leoland_central:
+        name: Leoland Central
+        platforms: 25
+        pax_per_year_m: 275
+        depot_tier: major
+        departures_per_hour: 41
+        notes: All terminal; dynamic platform allocation; highest prestige hub
+      leoland_west:
+        name: Leoland West
+        platforms: 16
+        pax_per_year_m: 165
+        depot_tier: major
+        notes: 8 Terminal, 8 Through
+      gatesford:
+        name: Gatesford
+        platforms: 4
+        pax_per_year_m: 32
+        depot_tier: medium
+      leoland_city_airport:
+        name: Leoland City Airport
+        platforms: 8
+        pax_per_year_m: 120
+        depot_tier: large
+        notes: 4 Terminal, 4 Through
+      kn_berta:
+        name: KN Berta
+        platforms: 4
+        pax_per_year_m: 28
+        depot_tier: medium
+      leoland_bridge:
+        name: Leoland Bridge
+        platforms: 6
+        pax_per_year_m: 75
+        depot_tier: large
+      bridgeford:
+        name: Bridgeford
+        platforms: 3
+        pax_per_year_m: 18
+        depot_tier: medium
+      moorstone:
+        name: Moorstone
+        platforms: 2
+        pax_per_year_m: 10
+        depot_tier: medium
+      seven_ways:
+        name: Seven Ways
+        platforms: 7
+        pax_per_year_m: 85
+        depot_tier: large
+        notes: 2 Terminal, 5 Through
+      killington:
+        name: Killington
+        platforms: 4
+        pax_per_year_m: 24
+        depot_tier: medium
+      wethersfield:
+        name: Wethersfield
+        platforms: 2
+        pax_per_year_m: 5
+        depot_tier: medium
+      woop:
+        name: Woop
+        platforms: 2
+        pax_per_year_m: 0.75
+        depot_tier: medium
+      proton:
+        name: Proton
+        platforms: 3
+        pax_per_year_m: 8
+        depot_tier: medium
+      hamilton:
+        name: Hamilton
+        platforms: 6
+        pax_per_year_m: 40
+        depot_tier: medium
+      darnton:
+        name: Darnton
+        platforms: 2
+        pax_per_year_m: 2.5
+        depot_tier: medium
+      yarnton_by_darnton:
+        name: Yarnton-by-Darnton
+        platforms: 2
+        pax_per_year_m: 3
+        depot_tier: medium
+      littledale:
+        name: Littledale
+        platforms: 2
+        pax_per_year_m: 0.35
+        depot_tier: medium
+      peverley:
+        name: Peverley
+        platforms: 3
+        pax_per_year_m: 7
+        depot_tier: medium
+      overton:
+        name: Overton
+        platforms: 4
+        pax_per_year_m: 30
+        depot_tier: medium
+      everly:
+        name: Everly
+        platforms: 2
+        pax_per_year_m: 15
+        depot_tier: medium
+      glorious_knight:
+        name: Glorious Knight
+        platforms: 4
+        pax_per_year_m: 55
+        depot_tier: large
+      newcombe:
+        name: Newcombe
+        platforms: 2
+        pax_per_year_m: 6
+        depot_tier: medium
+      crookhorn:
+        name: Crookhorn
+        platforms: 2
+        pax_per_year_m: 2
+        depot_tier: medium
+      exford:
+        name: Exford
+        platforms: 4
+        pax_per_year_m: 22
+        depot_tier: medium
+      langstone:
+        name: Langstone
+        platforms: 2
+        pax_per_year_m: 12
+        depot_tier: medium
+      jernton:
+        name: Jernton
+        platforms: 3
+        pax_per_year_m: 16
+        depot_tier: medium
+      wolldon:
+        name: Wolldon
+        platforms: 2
+        pax_per_year_m: 14
+        depot_tier: medium
+      tact_airfield:
+        name: Tact Airfield
+        platforms: 6
+        pax_per_year_m: 90
+        depot_tier: large
+        notes: 2 Terminal, 4 Through
+      grey_hill:
+        name: Grey Hill
+        platforms: 4
+        pax_per_year_m: 40
+        depot_tier: medium
+      tact_east:
+        name: Tact East
+        platforms: 12
+        pax_per_year_m: 130
+        depot_tier: large
+        notes: 6 Terminal, 6 Through
+      tact_central:
+        name: Tact Central
+        platforms: 20
+        pax_per_year_m: 200
+        depot_tier: major
+    geometry:
+      station_positions:
+        leoland_central: {x: -520, z: -85, elev_m: 12}
+        leoland_west: {x: -460, z: -70, elev_m: 18}
+        gatesford: {x: -400, z: -55, elev_m: 25}
+        leoland_city_airport: {x: -340, z: -48, elev_m: 8}
+        kn_berta: {x: -295, z: -42, elev_m: 15}
+        leoland_bridge: {x: -230, z: -38, elev_m: 5}
+        bridgeford: {x: -185, z: -25, elev_m: 22}
+        moorstone: {x: -145, z: -18, elev_m: 35}
+        seven_ways: {x: -95, z: -5, elev_m: 10}
+        killington: {x: -55, z: 8, elev_m: 28}
+        wethersfield: {x: -20, z: 12, elev_m: 42}
+        woop: {x: 8, z: 18, elev_m: 55}
+        proton: {x: 35, z: 22, elev_m: 48}
+        hamilton: {x: 70, z: 15, elev_m: 65}
+        darnton: {x: 105, z: 5, elev_m: 38}
+        yarnton_by_darnton: {x: 125, z: -2, elev_m: 32}
+        littledale: {x: 155, z: -8, elev_m: 75}
+        peverley: {x: 185, z: 2, elev_m: 22}
+        overton: {x: 220, z: 18, elev_m: 15}
+        everly: {x: 255, z: 28, elev_m: 18}
+        glorious_knight: {x: 285, z: 35, elev_m: 12}
+        newcombe: {x: 310, z: 40, elev_m: 25}
+        crookhorn: {x: 340, z: 48, elev_m: 40}
+        exford: {x: 370, z: 55, elev_m: 30}
+        langstone: {x: 400, z: 62, elev_m: 8}
+        jernton: {x: 430, z: 58, elev_m: 15}
+        wolldon: {x: 455, z: 48, elev_m: 20}
+        tact_airfield: {x: 480, z: 35, elev_m: 6}
+        grey_hill: {x: 498, z: 18, elev_m: 45}
+        tact_east: {x: 510, z: -5, elev_m: 12}
+        tact_central: {x: 520, z: -25, elev_m: 10}
+    depots:
+      major:
+      - leoland_central
+      - leoland_west
+      - tact_central
+      large:
+      - leoland_city_airport
+      - leoland_bridge
+      - seven_ways
+      - glorious_knight
+      - tact_airfield
+      - tact_east
+      medium:
+      - gatesford
+      - kn_berta
+      - bridgeford
+      - moorstone
+      - killington
+      - wethersfield
+      - woop
+      - proton
+      - hamilton
+      - darnton
+      - yarnton_by_darnton
+      - littledale
+      - peverley
+      - overton
+      - everly
+      - newcombe
+      - crookhorn
+      - exford
+      - langstone
+      - jernton
+      - wolldon
+      - grey_hill
+      small: []
+    lsi_network:
+      northern: via Welford
+      southern: via Woodmere
+      eastern: via Netherton
+      west_line: Leoland Central <-> Leoland West
+    service_hierarchy:
+    - type: express
+      tph: 6
+      typical_formation:
+      - 8
+      - 12
+      - 16
+      max_speed_kmh: 300
+      operating_speed_kmh: 250
+      stock_class: 100
+      description: Flagship long-distance, varied stopping patterns
+    - type: intercity
+      tph: 8
+      typical_formation:
+      - 5
+      - 8
+      - 10
+      - 12
+      max_speed_kmh: 200
+      stock_class: 101
+      description: Long-distance with more intermediate stops
+    - type: regional_express
+      tph: 14
+      typical_formation:
+      - 4
+      - 5
+      - 8
+      - 10
+      - 12
+      max_speed_kmh: 200
+      stock_class: 102
+      description: Medium-distance linking regional centres
+    - type: stopping
+      tph: 18
+      typical_formation:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 8
+      max_speed_kmh: 150
+      stock_class: 103
+      description: Local, calls at most stations
+    - type: lsi
+      tph: 18
+      typical_formation:
+      - 2
+      - 3
+      - 4
+      - 6
+      - 8
+      max_speed_kmh: 150
+      stock_class: 103
+      description: Metropolitan/suburban on LSI corridors
+    rolling_stock:
+    - class: 100
+      role: Express
+      max_speed_kmh: 300
+      operating_speed_kmh: 250
+      manufacturer: Leoland Rail Systems
+      unit_length_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      max_coupled_units: 4
+      typical_train_cars:
+      - 8
+      - 12
+      - 16
+    - class: 101
+      role: InterCity
+      max_speed_kmh: 200
+      manufacturer: Leoland Rail Systems
+      unit_length_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      max_coupled_units: 4
+      typical_train_cars:
+      - 5
+      - 8
+      - 10
+      - 12
+    - class: 102
+      role: Regional Express
+      max_speed_kmh: 200
+      manufacturer: Metropolitan Commute Designers
+      unit_length_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      max_coupled_units: 4
+      typical_train_cars:
+      - 4
+      - 5
+      - 8
+      - 10
+      - 12
+    - class: 103
+      role: Stopping / LSI
+      max_speed_kmh: 150
+      manufacturer: Metropolitan Commute Designers
+      unit_length_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      max_coupled_units: 4
+      typical_train_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 8
+    - class: 500
+      role: Airline Connect
+      max_speed_kmh: 300
+      operating_speed_kmh: 250
+      manufacturer: Leoland Rail Systems
+      unit_length_cars:
+      - 2
+      - 3
+      - 4
+      - 5
+      max_coupled_units: 4
+      typical_train_cars:
+      - 8
+      - 12
+      - 16
+    operating_principles:
+    - Multiple service layers share infrastructure
+    - Express services use varied (not fixed) stopping patterns
+    - High throughput via short dwell times, rapid dispatch, efficient turnarounds
+    - Capacity scales via different formations (2-16 cars)
+    - Selective Door Operation (SDO) on short platforms for some services
+    - Terminus sequence: secure, alight, cab change, prep, board, dispatch
+    - Dispatch sequence: board complete, tone, doors close, interlock, safety check,
+        right-away, whistle, depart on signal
+    notes:
+    - Not designed as repeating metro timetable
+    - Future-proof for 300 km/h upgrades without fleet replacement
+    - Major terminals handle concurrent arrivals/departures with dynamic allocation

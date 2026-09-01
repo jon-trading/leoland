@@ -9,6 +9,10 @@ regions:
     public_service_pressure: 46
     political_temperament: pragmatic_solidarity
     dominant_issue: cost_of_living
+    centroid: {x: -380, z: -95}
+    landform: northern_rifted_coast
+    primary_elevation: low_to_rolling
+    area_km2_approx: 42000
   - key: eastbridge
     name: Eastbridge
     capital: Leograd
@@ -19,6 +23,10 @@ regions:
     public_service_pressure: 54
     political_temperament: reformist_establishment
     dominant_issue: trust_in_public_institutions
+    centroid: {x: -80, z: -55}
+    landform: central_lowland_basin
+    primary_elevation: lowland
+    area_km2_approx: 28000
   - key: greenfold
     name: Greenfold
     capital: Valemere
@@ -29,6 +37,10 @@ regions:
     public_service_pressure: 49
     political_temperament: community_green
     dominant_issue: energy_transition
+    centroid: {x: -120, z: 55}
+    landform: western_uplands_forest
+    primary_elevation: rolling_to_upland
+    area_km2_approx: 38000
   - key: southwatch
     name: Southwatch
     capital: Southwatch
@@ -39,6 +51,10 @@ regions:
     public_service_pressure: 62
     political_temperament: jobs_first_volatile
     dominant_issue: regional_inequality
+    centroid: {x: 95, z: 85}
+    landform: southern_industrial_belt
+    primary_elevation: lowland_valleys
+    area_km2_approx: 31000
   - key: frostmere
     name: Frostmere
     capital: Frostmere
@@ -49,6 +65,10 @@ regions:
     public_service_pressure: 45
     political_temperament: security_loyalist
     dominant_issue: defence_and_alliance_burden
+    centroid: {x: 310, z: -75}
+    landform: eastern_frontier_plateau
+    primary_elevation: upland_plateau
+    area_km2_approx: 35000
   - key: riverglass
     name: Riverglass
     capital: Aurum Bay
@@ -59,3 +79,7 @@ regions:
     public_service_pressure: 58
     political_temperament: centrist_balancer
     dominant_issue: housing_supply
+    centroid: {x: 55, z: 25}
+    landform: central_river_valley_corridor
+    primary_elevation: lowland
+    area_km2_approx: 26000

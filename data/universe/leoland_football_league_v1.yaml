@@ -1,0 +1,113 @@
+football_league:
+  version: v1
+  national_league:
+    name: Leoland National Division
+    season_length_weeks: 38
+    points_for_win: 3
+    points_for_draw: 1
+    clubs:
+      - club_name: Northhaven Mariners
+        home_city: Northhaven
+        home_station: leoland_west  # approx North Crown
+        region: North Crown
+        identity: working-port pride and disciplined resilience
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 1.15  # rail access multiplier potential
+      - club_name: Leograd Assembly
+        home_city: Leograd
+        home_station: leoland_central
+        region: Eastbridge
+        identity: capital-city prestige and establishment pressure
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 1.1
+      - club_name: Greenfold Forest
+        home_city: Valemere
+        home_station: glorious_knight  # approx
+        region: Greenfold
+        identity: environmental stewardship and communal patience
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 1.0
+      - club_name: Southwatch Forge
+        home_city: Southwatch
+        home_station: seven_ways
+        region: Southwatch
+        identity: industrial grit and frustration with neglect
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 1.05
+      - club_name: Frostmere Lights
+        home_city: Frostmere
+        home_station: hamilton  # approx frontier
+        region: Frostmere
+        identity: frontier endurance and strategic defence culture
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 0.95
+      - club_name: Riverglass United
+        home_city: Aurum Bay
+        home_station: riverglass_approx  # placeholder, extend later
+        region: Riverglass
+        identity: mixed urban-rural trade corridor
+        current_table:
+          played: 0
+          won: 0
+          drawn: 0
+          lost: 0
+          gf: 0
+          ga: 0
+          gd: 0
+          points: 0
+          form: []
+        home_advantage: 1.0
+    rules:
+      - Matchday passenger demand spikes at home_station + linked mainline stops (express/regional priority)
+      - Good rail access (on-time, frequency, capacity) improves attendance and club form by up to 15%
+      - League position feeds regional belonging, trust, and civic pride
+      - Rivalries and cup runs can create national mood events
+    notes:
+      - Club anchors reused from leoland_clubs_seed_v1.yaml and regions
+      - Future: full fixture list, simulation engine for results influenced by rail quality
+      - Tables are live objects; player sees impact of timetable decisions on "last bus home" for fans

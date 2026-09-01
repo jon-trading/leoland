@@ -202,7 +202,7 @@ export const initialInstitutions: InstitutionState[] = [
   { id: 'schools', name: 'Schools', strength: 63, strain: 59, publicTrust: 64, fairnessImpact: 68, effectiveness: 60, morale: 58, heldness: 66, note: 'Teachers are carrying hunger and anxiety as well as learning.' },
   { id: 'healthcare', name: 'Healthcare', strength: 61, strain: 69, publicTrust: 66, fairnessImpact: 71, effectiveness: 56, morale: 52, heldness: 64, note: 'Queues are stretching, especially far from the capital.' },
   { id: 'housing', name: 'Housing', strength: 52, strain: 74, publicTrust: 49, fairnessImpact: 73, effectiveness: 48, morale: 43, heldness: 46, note: 'Pressure is eroding belonging in growth regions.' },
-  { id: 'transport', name: 'Transport', strength: 56, strain: 64, publicTrust: 54, fairnessImpact: 63, effectiveness: 53, morale: 49, heldness: 52, note: 'Reliability feels uneven between the capital and the edges.' },
+  { id: 'transport', name: 'Transport', strength: 56, strain: 64, publicTrust: 54, fairnessImpact: 63, effectiveness: 53, morale: 49, heldness: 52, note: 'Leoland Mainline backbone (31 stations, 250 km/h max op, Class 100/500 Express at 6 tph) but reliability uneven capital-to-edges; dynamic hubs like 25-platform Leoland Central (275M pax) vs regional lags.' },
   { id: 'local_services', name: 'Local services', strength: 58, strain: 62, publicTrust: 57, fairnessImpact: 67, effectiveness: 55, morale: 53, heldness: 60, note: 'Libraries, youth centres, and advice services are stretched.' },
   { id: 'emergency_resilience', name: 'Emergency resilience', strength: 60, strain: 55, publicTrust: 61, fairnessImpact: 58, effectiveness: 62, morale: 59, heldness: 57, note: 'Preparedness is decent, but climate shocks are getting sharper.' },
   { id: 'community_life', name: 'Community life', strength: 62, strain: 48, publicTrust: 65, fairnessImpact: 61, effectiveness: 67, morale: 69, heldness: 71, note: 'Festivals, clubs, and civic pride still help glue places together.' },
@@ -210,11 +210,11 @@ export const initialInstitutions: InstitutionState[] = [
 ];
 
 export const initialIssues: IssueTrack[] = [
-  { id: 'housing_strain', name: 'Housing strain', pressure: 74, trend: 'worsening', headline: 'Homes are too scarce near work and transport.' },
+  { id: 'housing_strain', name: 'Housing strain', pressure: 74, trend: 'worsening', headline: 'Homes scarce near Mainline hubs, work and LSI corridors.' },
   { id: 'hospital_queues', name: 'Hospital queues', pressure: 68, trend: 'worsening', headline: 'Care is still trusted, but access is slowing.' },
   { id: 'flooding_risk', name: 'Flooding risk', pressure: 56, trend: 'steady', headline: 'Storms are testing whether preparedness is real or rhetorical.' },
   { id: 'child_wellbeing', name: 'Child wellbeing', pressure: 66, trend: 'worsening', headline: 'Some children are carrying strain long before adults notice.' },
-  { id: 'transport_reliability', name: 'Transport reliability', pressure: 61, trend: 'steady', headline: 'Journeys that fray patience are fraying trust too.' },
+  { id: 'transport_reliability', name: 'Transport reliability', pressure: 61, trend: 'steady', headline: 'Mainline high throughput (varied patterns, SDO, efficient turnarounds) strained at edges; 250km/h stock meets 150km/h locals unevenly.' },
   { id: 'cost_of_living_pressure', name: 'Cost of living pressure', pressure: 69, trend: 'worsening', headline: 'Ordinary decency is getting more expensive.' },
   { id: 'youth_belonging', name: 'Youth belonging', pressure: 58, trend: 'steady', headline: 'Idle afternoons are turning into brittle moods.' },
   { id: 'energy_affordability', name: 'Energy affordability', pressure: 54, trend: 'steady', headline: 'Cold spells and price shocks could travel quickly through the country.' },

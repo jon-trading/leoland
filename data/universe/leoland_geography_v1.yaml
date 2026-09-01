@@ -1,0 +1,45 @@
+geography:
+  version: v1
+  country:
+    name: Leoland
+    population: 98000000
+    physical:
+      length_km: 920
+      width_km: 410
+      shape: elongated_north_south_island
+      coast_types:
+        - west: rugged fjorded with islands
+        - east: straighter with large bays and estuaries
+        - north: exposed Atlantic cliffs and stacks
+        - south: gentler dunes and estuaries
+    outline_approx:
+      - [-580, -140]
+      - [-420, -160]
+      - [-180, -145]
+      - [80, -130]
+      - [320, -155]
+      - [560, -90]
+      - [580, 30]
+      - [520, 95]
+      - [340, 130]
+      - [120, 145]
+      - [-80, 125]
+      - [-260, 95]
+      - [-480, 60]
+      - [-560, -20]
+      - [-580, -140]
+  landform_zones:
+    - {key: northern_rift, type: rifted_coastal_uplands, elevation_range_m: [5, 180], rough_centroid: {x: -420, z: -80}}
+    - {key: central_basin, type: sedimentary_basin, elevation_range_m: [0, 60], rough_centroid: {x: -50, z: -10}}
+    - {key: western_forested_uplands, type: ancient_uplands, elevation_range_m: [30, 320], rough_centroid: {x: -220, z: 40}}
+    - {key: southern_belt, type: post_industrial_valleys, elevation_range_m: [0, 90], rough_centroid: {x: 140, z: 70}}
+    - {key: eastern_plateau, type: basalt_plateau, elevation_range_m: [80, 420], rough_centroid: {x: 380, z: -30}}
+    - {key: river_valley_corridor, type: broad_river_floodplain, elevation_range_m: [0, 45], rough_centroid: {x: 70, z: 15}}
+  hydrology:
+    major_rivers:
+      - {name: Riverglass, path: [{x: -30, z: 5}, {x: 30, z: 15}, {x: 110, z: 35}, {x: 200, z: 25}], width_class: major}
+      - {name: Crownwater, path: [{x: -450, z: -100}, {x: -380, z: -60}, {x: -300, z: -30}], width_class: medium}
+    key_lakes:
+      - {name: Mirror Mere, centroid: {x: 180, z: 40}, size_class: medium}
+  transport_layers:
+    primary_corridor: Leoland Mainline

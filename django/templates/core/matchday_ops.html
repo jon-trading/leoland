@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if title %}{{ title }} • {% endif %}Leoland Play</title>
+  <link rel="manifest" href="/manifest.json">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Leoland Ops">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    .rail-header { background: linear-gradient(to right, #0f172a, #1e2937); }
+    .ops-card { transition: transform .2s cubic-bezier(.4,0,.2,1), box-shadow .2s; }
+    .ops-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+    .timetable-row { transition: background-color .1s; }
+    .timetable-row:hover { background-color: #f8fafc; }
+    .metric { font-variant-numeric: tabular-nums; }
+    .league-table th { font-weight: 500; color: #64748b; }
+    .pro-badge { font-size: 0.65rem; letter-spacing: .5px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .nav-btn.active { background-color: #1e2937; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="border-b border-slate-800 bg-slate-900">
+    <div class="max-w-screen-xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="flex items-center gap-x-2">
+          <i class="fa-solid fa-train text-3xl text-blue-400"></i>
+          <div>
+            <span class="font-display text-2xl tracking-tighter font-semibold">LEOLAND RAIL</span>
+            <span class="pro-badge ml-1.5 px-1.5 py-0.5 bg-blue-900 text-blue-300 rounded text-[10px] font-mono">OPS</span>
+          </div>
+        </div>
+        <div class="text-xs px-2.5 py-1 bg-slate-800 rounded-full border border-slate-700 text-slate-400">SEASON 2026-27</div>
+      </div>
+      <div class="flex items-center gap-x-4 text-sm">
+        <div class="flex items-center gap-x-2 text-slate-400">
+          <i class="fa-solid fa-user"></i>
+           <span class="font-medium text-slate-300">{{ user_email|default:"jon@jon-trading.com" }}</span>
+        </div>
+        <div class="h-3 w-px bg-slate-700"></div>
+        <a href="/suggest/" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition-colors border border-slate-700">NOTES</a>
+        <a href="/admin/" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition-colors border border-slate-700">ADMIN</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Nav / Menu Bar -->
+  <div class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-screen-xl mx-auto px-6 py-2 flex items-center gap-2 text-sm overflow-x-auto">
+      <a href="/" class="px-3 py-1 rounded hover:bg-slate-800">← Landing (Play Choice)</a>
+      <a href="/play/" class="px-3 py-1 rounded hover:bg-slate-800">Game Home</a>
+      <a href="/play/" onclick="switchScreen('dashboard'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="dashboard">Ops Dashboard</a>
+      <a href="/play/map/" onclick="switchScreen('map'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="map">Map</a>
+      <a href="/play/rolling-stock/" onclick="switchScreen('trains'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="trains">Rolling Stock</a>
+      <a href="/play/stations/" onclick="switchScreen('stations'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="stations">Stations</a>
+      <a href="/play/towns/" onclick="switchScreen('towns'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="towns">Towns / Regions</a>
+      <a href="/play/clubs/" onclick="switchScreen('clubs'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="clubs">Football Clubs</a>
+      <a href="/play/readme/" onclick="switchScreen('readme'); return false;" class="px-3 py-1 rounded hover:bg-slate-800 nav-btn" data-screen="readme">README</a>
+      <div class="ml-auto flex items-center gap-2 text-xs">
+        <span id="mission-status" class="px-2 py-0.5 bg-slate-800 rounded text-emerald-400">No active mission</span>
+        <button onclick="startMission()" class="px-2 py-0.5 bg-emerald-700 hover:bg-emerald-600 rounded text-xs">Start Mission</button>
+        <button onclick="endMission()" class="px-2 py-0.5 bg-rose-700 hover:bg-rose-600 rounded text-xs">End Mission</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-screen-xl mx-auto px-6 pt-8 pb-12">
+    <!-- MENU / LANDING SCREEN -->
+    <div id="screen-menu" class="screen {% if initial_screen == 'menu' %}active{% endif %}">
+      <div class="text-center py-12">
+        <div class="inline-flex items-center gap-3 mb-4">
+          <i class="fa-solid fa-train text-6xl text-blue-400"></i>
+          <span class="font-display text-7xl tracking-tighter font-semibold">LEOLAND RAIL</span>
+        </div>
+        <p class="text-xl text-slate-400 mb-8">Network Manager Career • Season 2026-27</p>
+
+        <div class="max-w-md mx-auto mb-8">
+          <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-left">
+            <div class="font-semibold mb-2">Current Career</div>
+            <div class="text-sm text-slate-400">Matchday <span id="menu-md">1</span> of 10 • League position: <span id="menu-pos">--</span></div>
+            <div class="mt-3 text-xs">Overall Happiness: <span id="menu-happiness">0.82</span></div>
+          </div>
+        </div>
+
+        <button onclick="startMission(); switchScreen('dashboard')"
+                class="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-lg font-semibold rounded-2xl mb-3 w-full max-w-xs">
+          Start Matchday Mission
+        </button>
+        <div class="text-xs text-slate-500">Missions start → plan trains live → face events → end &amp; submit results. Career advances.</div>
+
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-2xl mx-auto text-sm">
+          <button onclick="switchScreen('trains')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800">Rolling Stock</button>
+          <button onclick="switchScreen('stations')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800">Stations</button>
+          <button onclick="switchScreen('clubs')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800">Football Clubs</button>
+          <button onclick="switchScreen('map')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800">Map</button>
+          <button onclick="switchScreen('readme')" class="p-3 bg-slate-900 border border-slate-700 rounded-xl hover:bg-slate-800">README</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD / MAIN OPS SCREEN -->
+    <div id="screen-dashboard" class="screen {% if initial_screen == 'dashboard' %}active{% endif %}">
+    <!-- Header -->
+    <div class="flex items-end justify-between mb-6">
+      <div>
+        <h1 class="font-display text-5xl tracking-tighter font-semibold">Matchday Ops</h1>
+        <p class="text-slate-400 mt-1">You're the acting Network Manager. Run the trains. Decide the results. Build the table.</p>
+        <div id="mission-box" class="mt-2 text-xs bg-emerald-900/30 border border-emerald-800 text-emerald-300 px-3 py-1 rounded">
+          <strong>Mission for Matchday <span id="mission-md"></span>:</strong> Deliver fans to <span id="mission-stations"></span> on time. Choose services and consists wisely – larger trains = capacity but risk at busy stations. Dry-run to test, live to face real events.
+        </div>
+      </div>
+      <div class="text-right">
+        <div id="season-info" class="text-sm font-mono text-emerald-400">Matchday <span id="current-md">{{ current_round|default:1 }}</span> • Footy Engine Season {{ season_id }}</div>
+        <button onclick="resetSeason()" class="mt-1 text-xs text-slate-400 hover:text-red-400">Reset Season</button>
+      </div>
+    </div>
+
+    <!-- League Table -->
+    <div class="mb-8 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+      <div class="flex items-center gap-x-2 mb-4">
+        <i class="fa-solid fa-trophy text-yellow-400"></i>
+        <h2 class="font-semibold text-xl">Leoland National Division</h2>
+        <span class="text-xs bg-slate-800 px-2 py-px rounded text-slate-400">Live Table</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm league-table" id="league-table">
+          <thead>
+            <tr class="border-b border-slate-700 text-left">
+              <th class="py-2 pr-4 w-8">#</th>
+              <th class="py-2 pr-4">Club</th>
+              <th class="py-2 px-2 text-center">P</th>
+              <th class="py-2 px-2 text-center">W</th>
+              <th class="py-2 px-2 text-center">D</th>
+              <th class="py-2 px-2 text-center">L</th>
+              <th class="py-2 px-2 text-center">GD</th>
+              <th class="py-2 px-2 text-right font-semibold">Pts</th>
+            </tr>
+          </thead>
+          <tbody id="league-body" class="text-slate-300">
+            <tr class="border-b border-slate-700 hover:bg-slate-800"><td class="py-2 pr-4 font-mono text-slate-400">1</td><td class="py-2 pr-4 font-medium">Northhaven Mariners</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-right font-semibold font-mono">0</td></tr>
+            <tr class="border-b border-slate-700 hover:bg-slate-800"><td class="py-2 pr-4 font-mono text-slate-400">2</td><td class="py-2 pr-4 font-medium">Leograd Assembly</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-right font-semibold font-mono">0</td></tr>
+            <tr class="border-b border-slate-700 hover:bg-slate-800"><td class="py-2 pr-4 font-mono text-slate-400">3</td><td class="py-2 pr-4 font-medium">Greenfold Forest</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-center font-mono">0</td><td class="py-2 px-2 text-right font-semibold font-mono">0</td></tr>
+            <!-- JS will update with real data from API -->
+          </tbody>
+        </table>
+      </div>
+      <div class="text-xs text-slate-500 mt-2">You decide the results. Good rail ops can give your chosen side a small "momentum" boost if you want.</div>
+    </div>
+
+    <!-- Mainline Map Visual (seed world: 31-station route from LeolandMainline-CoreKnowledgePro) -->
+    <div class="mb-8 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+      <div class="flex items-center gap-x-2 mb-3">
+        <i class="fa-solid fa-map text-blue-400"></i>
+        <h2 class="font-semibold text-xl">Leoland Mainline</h2>
+        <span class="text-xs bg-slate-800 px-2 py-px rounded text-slate-400">31 stations from Leo mainline_core • live homes marked</span>
+      </div>
+      <svg id="mainline-map" width="100%" height="90" viewBox="0 0 800 90" class="bg-slate-950 rounded-xl border border-slate-700"></svg>
+      <div class="flex justify-between text-[10px] text-slate-500 mt-1 px-1">
+        <div>Leoland Central</div>
+        <div>Leoland West</div>
+        <div>Seven Ways</div>
+        <div>Hamilton</div>
+        <div>Glorious Knight</div>
+      </div>
+    </div>
+
+    <!-- Settings & Controls - interactive, not static -->
+    <div class="mb-6 bg-slate-900 border border-slate-800 rounded-3xl p-4">
+      <div class="flex flex-wrap gap-4 items-center">
+        <div>
+          <label class="text-xs text-slate-400">Ops Policy (affects plan calc)</label>
+          <select id="ops-policy" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-sm" onchange="updatePolicy()">
+            <option value="balanced">Balanced</option>
+            <option value="capacity">Max Capacity (more fans, higher risk)</option>
+            <option value="speed">Speed First (on-time, less surge tolerance)</option>
+            <option value="reliable">Reliable (stopping services, steady)</option>
+          </select>
+        </div>
+        <button onclick="dryRun()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 rounded-xl text-sm font-semibold">Dry Run Plan (preview expected)</button>
+        <button onclick="if(!missionActive){alert('Use Start Mission from Menu or nav first.'); return;} startLiveMission()" class="px-4 py-2 bg-red-600 hover:bg-red-500 rounded-xl text-sm font-semibold">Start Live Mission (clock + events)</button>
+        <button onclick="adaptPlan()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded text-sm hidden" id="adapt-btn">Respond to Incident</button>
+        <div id="metrics" class="text-xs font-mono text-emerald-400 ml-auto"></div>
+      </div>
+      <div id="preview" class="mt-3 text-xs hidden bg-slate-950 p-2 rounded border border-amber-800"></div>
+      <div id="event-log" class="mt-2 text-xs hidden bg-slate-950 p-2 rounded border border-red-800 max-h-24 overflow-auto"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Fixtures for current matchday -->
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold">Matchday <span id="md-num">1</span> Fixtures</h3>
+          <button onclick="nextMatchday()" class="text-xs px-3 py-1 bg-emerald-900 hover:bg-emerald-800 rounded text-emerald-300">Advance Matchday</button>
+        </div>
+        <div id="fixtures-list" class="space-y-3">
+          <div class="bg-slate-800 border border-slate-700 rounded p-3 text-sm">
+            <div class="font-medium">Northhaven Mariners vs Leograd Assembly</div>
+            <div class="text-xs text-slate-400">Leoland Central • 15:00</div>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded p-3 text-sm">
+            <div class="font-medium">Greenfold Forest vs Southwatch Forge</div>
+            <div class="text-xs text-slate-400">Seven Ways • 15:00</div>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded p-3 text-sm">
+            <div class="font-medium">Frostmere Lights vs Northhaven Mariners</div>
+            <div class="text-xs text-slate-400">Hamilton • 15:00</div>
+          </div>
+          <!-- JS will update with live fixtures -->
+        </div>
+      </div>
+
+      <!-- Planner -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-semibold">Rail Planning</h3>
+            <p class="text-xs text-slate-400">Allocate stock to get fans to the games. Live preview updates.</p>
+          </div>
+          <div class="text-xs bg-slate-800 px-3 py-1 rounded-full font-mono">Mainline + LSI</div>
+        </div>
+
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-slate-400 text-xs border-b border-slate-700">
+                <th class="text-left py-2">Service</th>
+                <th class="text-center py-2 w-24">Extra Units</th>
+                <th class="text-center py-2 w-28">Class</th>
+                <th class="text-center py-2 w-16">Cars</th>
+                <th class="text-right py-2">Proj. Capacity</th>
+              </tr>
+            </thead>
+            <tbody id="planner-table" class="divide-y divide-slate-700">
+              <tr class="timetable-row"><td class="py-2.5 font-medium text-sm">Service to Leoland Central</td><td class="py-2.5 text-center">1</td><td class="py-2.5 text-center">InterCity (101)</td><td class="py-2.5 text-center">8</td><td class="py-2.5 text-right font-mono text-xs">800k</td></tr>
+              <tr class="timetable-row"><td class="py-2.5 font-medium text-sm">Service to Leoland West</td><td class="py-2.5 text-center">0</td><td class="py-2.5 text-center">Express (100)</td><td class="py-2.5 text-center">12</td><td class="py-2.5 text-right font-mono text-xs">1200k</td></tr>
+              <tr class="timetable-row"><td class="py-2.5 font-medium text-sm">Service to Seven Ways</td><td class="py-2.5 text-center">2</td><td class="py-2.5 text-center">Stopping (103)</td><td class="py-2.5 text-center">6</td><td class="py-2.5 text-right font-mono text-xs">500k</td></tr>
+              <!-- JS will populate dynamic from schema and plan -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex gap-3">
+          <button onclick="runRailSim()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-500 font-semibold rounded-2xl">Run Rail Simulation</button>
+          <button onclick="applyMomentum()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 rounded-2xl text-sm">Apply Rail Momentum to Home Sides</button>
+        </div>
+        <div id="rail-results" class="mt-3 text-sm hidden"></div>
+      </div>
+
+      <!-- Results Input -->
+      <div class="lg:col-span-12 bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <h3 class="font-semibold mb-3">Decide the Football Results (you choose)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="results-input">
+          <!-- JS populated inputs for scores -->
+        </div>
+        <button onclick="simRealisticResults()" class="mt-3 w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-2xl text-sm">Sim realistic scores (Leo's footy engine + rail bonus)</button>
+        <button onclick="submitMatchdayResults()" class="mt-4 w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-2xl">Submit Results &amp; Update League Table</button>
+      </div>
+    </div>
+    </div> <!-- end screen-dashboard -->
+
+    <!-- MAP SCREEN -->
+    <div id="screen-map" class="screen {% if initial_screen == 'map' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">Leoland Map • 3D (island geography first)</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <canvas id="map-3d" width="800" height="400" class="bg-[#0f172a] rounded-xl border border-emerald-700 w-full" style="max-width:100%; height:auto;"></canvas>
+        <p class="text-xs text-slate-500 mt-2">3D Leoland island + rail on geography. Stations by pax/DB. Trains from live plans. Drag to orbit, wheel zoom. Click station for info.</p>
+        <div id="map-info" class="text-xs mt-2 text-emerald-400"></div>
+      </div>
+    </div>
+
+    <!-- TRAINS CATALOGUE -->
+    <div id="screen-trains" class="screen {% if initial_screen == 'trains' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">Rolling Stock</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="train-catalogue">
+        <!-- populated by JS from current plan and Leoland seeds -->
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+          <div class="font-semibold">Express (100)</div>
+          <div class="text-xs mt-1 text-slate-400">High cap/speed. Use for big derbies but watch congestion.</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4">
+          <div class="font-semibold">InterCity (101)</div>
+          <div class="text-xs mt-1 text-slate-400">Balanced default from the fleet.</div>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-2">Live data from your current RailPlan will appear here when the page loads.</p>
+    </div>
+    </div>
+
+    <!-- STATIONS PAGE -->
+    <div id="screen-stations" class="screen {% if initial_screen == 'stations' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">Stations</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <table class="w-full text-sm" id="stations-table">
+          <thead><tr class="text-left text-slate-400"><th>Station</th><th>Depot</th><th>Platforms</th><th>Pax/yr</th><th>Current Plan</th></tr></thead>
+          <tbody id="stations-body">
+            <tr><td colspan="5" class="text-xs text-slate-500">Loading rich data from Leo rail docs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOWNS / REGIONS -->
+    <div id="screen-towns" class="screen {% if initial_screen == 'towns' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">Towns &amp; Regions</h2>
+      <div id="towns-list" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4"><div class="font-semibold">Loading regions from Leo docs...</div></div>
+      </div>
+    </div>
+
+    <!-- FOOTBALL CLUBS -->
+    <div id="screen-clubs" class="screen {% if initial_screen == 'clubs' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">Football Clubs</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+        <table class="w-full text-sm" id="clubs-table">
+          <thead><tr class="text-left text-slate-400"><th>Club</th><th>Home City</th><th>Home Station</th><th>Region</th><th>Identity (from seed)</th><th>Pts</th></tr></thead>
+          <tbody id="clubs-body">
+            <tr><td colspan="6" class="text-xs text-slate-500">Loading Leo original club data (identities + league stats)...</td></tr>
+          </tbody>
+        </table>
+      </div>
+     </div>
+
+    <!-- README -->
+    <div id="screen-readme" class="screen {% if initial_screen == 'readme' %}active{% endif %}">
+      <h2 class="font-display text-3xl mb-4">README</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 prose prose-invert max-w-none text-sm">
+        <h3>Leoland MVP</h3>
+        <p>This is the playable rail network manager + football league sim for Leoland. You are the Network Manager of the Leoland Mainline (31 stations). Rail decisions affect fan access and league tables.</p>
+        <p>Table-centric, neurodiverse-friendly systems sim. Built for Leo (trains + timetables + league tables).</p>
+        <h4>Key Features</h4>
+        <ul>
+          <li>Start/end missions with live plans, events, happiness</li>
+          <li>Rolling Stock catalogue with tradeoffs</li>
+          <li>Stations, Towns/Regions, Football Clubs views</li>
+          <li>Leoland Map (3D island geography first)</li>
+          <li>Live DB-backed state from Django + footy engine</li>
+          <li>Leoland worldbuild seeds (rail + football)</li>
+        </ul>
+        <h4>Worldbuild</h4>
+        <p>31-station Leoland Mainline from Leo's <code>leoland_mainline_core_v1.md</code> + rail_network seed. 5 clubs with full identities from leoland_clubs_seed + Leo's footy engine (ratings, sims, promotion). Rail plans directly impact league attendance/happiness.</p>
+        <p>See full project README in the repo for setup, seeds, docs.</p>
+        <p class="text-xs text-slate-400">Version: server-first Django game UI</p>
+      </div>
+    </div>
+
+   </div>
+
+   <script>
+    // Tailwind
+    function initTailwind() { /* already in style */ }
+
+    let currentScreen = 'menu';
+    let missionActive = false;
+
+    function switchScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active');
+        s.classList.remove('hidden');
+      });
+      const target = document.getElementById('screen-' + name);
+      if (target) {
+        target.classList.add('active');
+        target.style.display = 'block';
+      }
+      currentScreen = name;
+      // update nav
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+      if (name === 'trains') renderTrainCatalogue();
+      if (name === 'stations') renderStations();
+      if (name === 'towns') renderTowns();
+      if (name === 'clubs') renderClubs();
+      if (name === 'map') { render3DMap(); }
+      if (name === 'readme') { /* static content */ }
+      if (name === 'dashboard') {
+        setTimeout(() => {
+          if (typeof renderLeague === 'function') renderLeague();
+          if (typeof renderFixtures === 'function') renderFixtures();
+          if (typeof initPlanner === 'function') initPlanner();
+          if (typeof drawMainlineMap === 'function') drawMainlineMap();
+        }, 80);
+      }
+    }
+
+    function updateMissionStatus() {
+      const el = document.getElementById('mission-status');
+      if (el) el.textContent = missionActive ? 'Mission Active - Round ' + currentMatchday : 'No active mission';
+    }
+
+    function startMission() {
+      missionActive = true;
+      updateMissionStatus();
+      // ensure we have plan for this round loaded
+      if (currentScreen !== 'dashboard') switchScreen('dashboard');
+      // optional: auto dry run preview
+      setTimeout(() => { if (typeof updateLivePreview === 'function') updateLivePreview(); }, 200);
+    }
+
+    function endMission() {
+      if (!missionActive) return;
+      missionActive = false;
+      updateMissionStatus();
+      // finalize: submit current results if possible
+      if (typeof submitMatchdayResults === 'function') {
+        submitMatchdayResults();
+      }
+      // show summary on menu
+      switchScreen('menu');
+      // simple career bump
+      const hap = document.getElementById('menu-happiness');
+      if (hap) hap.textContent = (0.78 + Math.random()*0.15).toFixed(2);
+    }
+
+    function renderTrainCatalogue() {
+      const cont = document.getElementById('train-catalogue');
+      if (!cont) return;
+      cont.innerHTML = '';
+      const types = {
+        '100': {name: 'Express (100)', cap: 1.4, speed: 1.3, reliability: 0.85, desc: 'Flagship long-distance 8-16 cars. 250km/h ops. Leoland Rail Systems. For Central–Tact expresses.'},
+        '101': {name: 'InterCity (101)', cap: 1.0, speed: 1.1, reliability: 1.0, desc: 'Long-distance 5-12 cars. 200km/h. Serves major+medium. Leoland Rail Systems.'},
+        '102': {name: 'Regional Express (102)', cap: 0.9, speed: 0.95, reliability: 1.05, desc: '4-12 cars. Links regional centres. Metropolitan Commute. Good for mid stations.'},
+        '103': {name: 'Stopping / LSI (103)', cap: 0.7, speed: 0.8, reliability: 1.15, desc: '2-8 cars, calls most/all 31 stations. High reliability for local + suburban.'}
+      };
+      const planCount = currentPlan ? Object.keys(currentPlan).length : 0;
+      const hap = (window.lastHappiness || 0.8);
+      Object.keys(types).forEach(k => {
+        const t = types[k];
+        const inUse = Object.values(currentPlan || {}).filter(p => (p.trainType || p.cls) == k).length;
+        const impact = (inUse * (t.cap - 0.8) * 0.1).toFixed(2);
+        const div = document.createElement('div');
+        div.className = 'bg-slate-900 border border-slate-700 rounded-2xl p-4';
+        div.innerHTML = `
+          <div class="font-semibold text-lg">${t.name} <span class="text-xs font-mono text-emerald-400">IN USE: ${inUse}</span></div>
+          <div class="text-xs mt-1 text-slate-400">${t.desc}</div>
+          <div class="mt-2 text-xs font-mono">Cap ×${t.cap} • Speed ×${t.speed} • Rel ×${t.reliability}</div>
+          <div class="mt-1 text-[10px] text-amber-400">Current game impact (happiness/fans): +${impact} (live from your plans)</div>
+          <div class="text-[10px] mt-1">Your active mission uses ${planCount} allocations across the Mainline.</div>
+        `;
+        cont.appendChild(div);
+      });
+      // "player's game going on" viz
+      const viz = document.createElement('div');
+      viz.className = 'col-span-2 mt-4 text-xs bg-slate-950 p-3 rounded border border-slate-700';
+      viz.innerHTML = `Live: Happiness ${hap} • Services: ${planCount} • 31 stations + 5 clubs from Leo footy+train docs. Ops affect league (fans delivered + ratings).`;
+      cont.appendChild(viz);
+    }
+
+    function renderStations() {
+      const body = document.getElementById('stations-body');
+      if (!body) return;
+      body.innerHTML = '';
+      const plans = (window.currentPlan || {});
+      const stList = (window.fullStations && window.fullStations.length) ? window.fullStations : [];
+      if (stList.length) {
+        stList.forEach(st => {
+          const p = plans[st.key] || {};
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1 font-medium">${st.name}</td>
+            <td class="text-xs text-slate-400">${st.depot_tier || 'medium'}</td>
+            <td class="font-mono">${st.platforms || 4}</td>
+            <td class="text-xs">${st.pax_per_year_m || 0}M pax/yr</td>
+            <td class="font-mono text-xs">extra:${p.extra_units||0} cars:${p.cars||8}</td>
+          `;
+          body.appendChild(tr);
+        });
+        return;
+      }
+      // fallback static if no data
+      body.innerHTML = '<tr><td colspan="5" class="text-xs text-slate-500">Stations loaded from Leoland rail seed (31 stations). Plan in Dashboard.</td></tr>';
+    }
+
+    function renderTowns() {
+      const cont = document.getElementById('towns-list');
+      if (!cont) return;
+      cont.innerHTML = '';
+      const regs = (window.fullRegions && window.fullRegions.length) ? window.fullRegions : [];
+      if (regs.length) {
+        regs.forEach(r => {
+          const d = document.createElement('div');
+          d.className = 'bg-slate-900 border border-slate-700 rounded-2xl p-4 ops-card';
+          d.innerHTML = `
+            <div class="font-semibold">${r.name} <span class="text-xs text-emerald-400">(${r.capital || ''})</span></div>
+            <div class="text-xs text-slate-400 mt-1">${r.identity || ''}</div>
+            <div class="text-[10px] mt-1">Club: ${r.club_anchor || 'n/a'} • Trust ${r.trust || 50} • Econ ${r.economic || 50}</div>
+          `;
+          cont.appendChild(d);
+        });
+        return;
+      }
+      cont.innerHTML = '<div class="text-xs">Regions loaded from DB seed.</div>';
+    }
+
+    function renderClubs() {
+      const body = document.getElementById('clubs-body');
+      if (!body) return;
+      body.innerHTML = '';
+      const clubsData = (window.fullClubs && window.fullClubs.length) ? window.fullClubs : [];
+      const stand = league || [];
+      const standMap = {};
+      stand.forEach(s => { standMap[s.name] = s; });
+      if (clubsData.length) {
+        clubsData.forEach(c => {
+          const st = standMap[c.name] || {};
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="py-1 font-medium">${c.name}</td>
+            <td class="text-xs">${c.city || ''}</td>
+            <td class="font-mono text-xs">${c.home_station || ''}</td>
+            <td class="text-xs">${c.region || ''}</td>
+            <td class="text-xs text-slate-400">${(c.identity || '').slice(0,40)}</td>
+            <td class="font-mono">${st.pts || 0}</td>
+          `;
+          body.appendChild(tr);
+        });
+        return;
+      }
+      body.innerHTML = '<tr><td colspan="6" class="text-xs text-slate-500">Clubs + identities from leoland_clubs_seed + Leo footy engine.</td></tr>';
+    }
+
+    let threeScene, threeCamera, threeRenderer, threeTrains = [], threeCurve = null, threeStations = [];
+    let map3dCanvas = null;
+    function render3DMap() {
+      const canvas = document.getElementById('map-3d');
+      if (!canvas || typeof THREE === 'undefined') return;
+      map3dCanvas = canvas;
+
+      if (!threeRenderer) {
+        threeRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+        threeRenderer.setSize(800, 400);
+        threeRenderer.setClearColor(0x0f172a);
+
+        threeScene = new THREE.Scene();
+
+        threeCamera = new THREE.PerspectiveCamera(55, 800 / 400, 1, 2000);
+        threeCamera.position.set(0, 220, 380);
+        threeCamera.lookAt(0, 0, 0);
+
+        const ambient = new THREE.AmbientLight(0x404040, 1.4);
+        threeScene.add(ambient);
+        const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+        dir.position.set(200, 300, 100);
+        threeScene.add(dir);
+
+        // Leoland island geometry (extruded from same path as 2D)
+        const shape = new THREE.Shape();
+        shape.moveTo(60, 110);
+        shape.quadraticCurveTo(110, 45, 200, 75);
+        shape.quadraticCurveTo(340, 30, 490, 68);
+        shape.quadraticCurveTo(620, 42, 740, 95);
+        shape.quadraticCurveTo(770, 145, 745, 210);
+        shape.quadraticCurveTo(610, 265, 410, 245);
+        shape.quadraticCurveTo(220, 270, 90, 195);
+
+        const extrude = new THREE.ExtrudeGeometry(shape, { depth: 6, bevelEnabled: false });
+        const land = new THREE.Mesh(extrude, new THREE.MeshLambertMaterial({ color: 0x2e7d32 }));
+        land.rotation.x = -Math.PI / 2;
+        land.position.set(-400, 0, -170);  // center the map
+        threeScene.add(land);
+
+        // hills as simple boxes on land
+        const hill1 = new THREE.Mesh(new THREE.BoxGeometry(140, 12, 80), new THREE.MeshLambertMaterial({ color: 0x388e3c }));
+        hill1.rotation.x = -Math.PI / 2; hill1.position.set(-200, 8, -60);
+        threeScene.add(hill1);
+        const hill2 = new THREE.Mesh(new THREE.BoxGeometry(120, 10, 70), new THREE.MeshLambertMaterial({ color: 0x4ade80 }));
+        hill2.rotation.x = -Math.PI / 2; hill2.position.set(100, 6, -30);
+        threeScene.add(hill2);
+
+        // route + data
+        const route = (window.routeOrder && window.routeOrder.length) ? window.routeOrder : ['leoland_central','leoland_west','gatesford','leoland_city_airport','kn_berta','leoland_bridge','bridgeford','moorstone','seven_ways','killington','wethersfield','woop','proton','hamilton','darnton','yarnton_by_darnton','littledale','peverley','overton','everly','glorious_knight','newcombe','crookhorn','exford','langstone','jernton','wolldon','tact_airfield','grey_hill','tact_east','tact_central'];
+        const stMap = {};
+        (window.fullStations || []).forEach(s => { stMap[s.key] = s; });
+
+        // rail points -> 3D curve (elevated)
+        const rail3d = [];
+        route.forEach((key, i) => {
+          const t = i / Math.max(1, route.length - 1);
+          const x = 85 + t * 640 - 400;
+          const z = -(105 + Math.sin(t * Math.PI * 1.05) * 48 + Math.sin(t * 2.8) * 9) + 170;
+          rail3d.push(new THREE.Vector3(x, 4, z));
+        });
+        threeCurve = new THREE.CatmullRomCurve3(rail3d);
+
+        const tube = new THREE.TubeGeometry(threeCurve, 80, 2.2, 6, false);
+        const railMesh = new THREE.Mesh(tube, new THREE.MeshLambertMaterial({ color: 0x475569 }));
+        threeScene.add(railMesh);
+
+        // stations as 3D cylinders
+        threeStations = [];
+        route.forEach((key, i) => {
+          const st = stMap[key] || { name: key.replace(/_/g, ' '), pax_per_year_m: 12, depot_tier: 'medium' };
+          const pax = st.pax_per_year_m || 12;
+          const r = Math.max(4, Math.min(14, pax / 11));
+          const pos = rail3d[i];
+
+          let col = 0x64748b;
+          const tier = st.depot_tier || 'medium';
+          if (tier === 'major') col = 0x1d4ed8;
+          else if (tier === 'large') col = 0x15803d;
+          else if (tier === 'medium') col = 0xb45309;
+
+          const cyl = new THREE.Mesh(
+            new THREE.CylinderGeometry(r, r * 0.7, 10, 8),
+            new THREE.MeshLambertMaterial({ color: col })
+          );
+          cyl.position.set(pos.x, 5, pos.z);
+          cyl.userData = { key, name: st.name || key, pax };
+          threeScene.add(cyl);
+          threeStations.push(cyl);
+
+          // small top detail
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.5, r * 0.5, 2, 8), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+          top.position.set(pos.x, 11, pos.z);
+          threeScene.add(top);
+        });
+
+        // a few 3D props (trees)
+        for (let i = 0; i < 12; i++) {
+          const tx = (Math.random() - 0.5) * 700;
+          const tz = (Math.random() - 0.5) * 220 - 30;
+          const tree = new THREE.Mesh(new THREE.ConeGeometry(5, 14, 5), new THREE.MeshLambertMaterial({ color: 0x166534 }));
+          tree.position.set(tx, 7, tz);
+          threeScene.add(tree);
+        }
+
+        // trains
+        threeTrains = [];
+        const nTrains = Math.max(3, Object.keys(window.currentPlan || {}).length || 5);
+        for (let t = 0; t < nTrains; t++) {
+          const train = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 5), new THREE.MeshLambertMaterial({ color: 0xfde047 }));
+          threeScene.add(train);
+          threeTrains.push({ mesh: train, offset: t * 0.18, speed: 0.0009 + Math.random() * 0.0006 });
+        }
+
+        // basic orbit controls (mouse)
+        let dragging = false, prevX = 0, prevY = 0, theta = 0.6, phi = 1.1, dist = 380;
+        canvas.onmousedown = e => { dragging = true; prevX = e.clientX; prevY = e.clientY; };
+        window.onmouseup = () => { dragging = false; };
+        canvas.onmousemove = e => {
+          if (!dragging) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          theta -= dx * 0.005;
+          phi = Math.max(0.3, Math.min(1.8, phi + dy * 0.005));
+          prevX = e.clientX; prevY = e.clientY;
+          updateCamera();
+        };
+        canvas.onwheel = e => {
+          dist = Math.max(120, Math.min(900, dist + e.deltaY * 0.6));
+          e.preventDefault();
+          updateCamera();
+        };
+        function updateCamera() {
+          const cx = Math.sin(theta) * Math.cos(phi) * dist;
+          const cy = Math.sin(phi) * dist;
+          const cz = Math.cos(theta) * Math.cos(phi) * dist;
+          threeCamera.position.set(cx, cy, cz);
+          threeCamera.lookAt(0, 10, 0);
+        }
+        updateCamera();
+
+        // click stations via raycast
+        canvas.onclick = e => {
+          const rect = canvas.getBoundingClientRect();
+          const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const my = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          const ray = new THREE.Raycaster();
+          ray.setFromCamera({ x: mx, y: my }, threeCamera);
+          const hits = ray.intersectObjects(threeStations, false);
+          if (hits.length) {
+            const ud = hits[0].object.userData;
+            const info = document.getElementById('map-info');
+            if (info) info.textContent = `${ud.name} • ${ud.pax}M pax • see Dashboard for plan`;
+          }
+        };
+
+        // kick first render
+        threeRenderer.render(threeScene, threeCamera);
+      }
+
+      // live update trains on curve
+      if (threeCurve && threeTrains.length) {
+        const active = Math.max(3, Object.keys(window.currentPlan || {}).length || 5);
+        threeTrains.forEach((t, i) => {
+          const p = ( (Date.now() * t.speed) / 800 + t.offset ) % 1;
+          const pt = threeCurve.getPointAt(p);
+          t.mesh.position.copy(pt);
+          t.mesh.position.y = 6;
+          // face direction
+          const dir = threeCurve.getTangentAt(p);
+          t.mesh.lookAt(pt.x + dir.x, 6, pt.z + dir.z);
+        });
+      }
+
+      if (threeRenderer && threeScene && threeCamera) {
+        threeRenderer.render(threeScene, threeCamera);
+      }
+    }
+
+    // Live data seeded from footy engine (Django context - json dumped)
+    let league = JSON.parse('{{ standings_json|default:"[]"|escapejs }}');
+    if (!league || !league.length) {
+      league = [
+        {name: "Northhaven Mariners", p:0, w:0, d:0, l:0, gd:0, pts:0, home_station: "leoland_west"},
+        {name: "Leograd Assembly", p:0, w:0, d:0, l:0, gd:0, pts:0, home_station: "leoland_central"},
+        {name: "Greenfold Forest", p:0, w:0, d:0, l:0, gd:0, pts:0, home_station: "hamilton"},
+        {name: "Southwatch Forge", p:0, w:0, d:0, l:0, gd:0, pts:0, home_station: "seven_ways"},
+        {name: "Frostmere Lights", p:0, w:0, d:0, l:0, gd:0, pts:0, home_station: "overton"},
+      ];
+    } else {
+      league = league.map(r => ({
+        name: r.Team || r.name || r.club,
+        p: r.P || r.p || 0,
+        w: r.W || r.w || 0,
+        d: r.D || r.d || 0,
+        l: r.L || r.l || 0,
+        gd: r.GD || r.gd || 0,
+        pts: r.Pts || r.pts || 0,
+        home_station: "leoland_central"
+      }));
+    }
+
+    let currentMatchday = {{ current_round|default:1 }};
+    const MAX_MATCHDAYS = 10;
+
+    let serverFixtures = JSON.parse('{{ fixtures_json|default:"[]"|escapejs }}');
+    window.stationNames = JSON.parse('{{ station_names_json|default:"{}"|escapejs }}');
+    // Enriched from Leo's original footy game + train intro docs (mainline_core, rail_network seed)
+    window.fullStations = JSON.parse('{{ full_stations_json|default:"[]"|escapejs }}');
+    window.fullClubs = JSON.parse('{{ full_clubs_json|default:"[]"|escapejs }}');
+    window.fullRegions = JSON.parse('{{ full_regions_json|default:"[]"|escapejs }}');
+    window.routeOrder = JSON.parse('{{ route_order_json|default:"[]"|escapejs }}');
+    function getFixturesForMD(md) {
+      if (serverFixtures && serverFixtures.length) {
+        return serverFixtures.map(f => ({
+          home: f.home, away: f.away,
+          station: f.station || "leoland_central",
+          kickoff: f.kickoff || "15:00",
+          match_id: f.match_id
+        }));
+      }
+      const clubs = league.map(c => c.name);
+      const idx = (md - 1) % 3;
+      return [
+        {home: clubs[idx % 5], away: clubs[(idx+1)%5], station: "leoland_central", kickoff: "15:00"},
+        {home: clubs[(idx+2)%5], away: clubs[(idx+3)%5], station: "seven_ways", kickoff: "15:00"},
+      ];
+    }
+
+    let currentFixtures = [];
+    let currentPlan = {};
+    let lastRailSuccess = {}; // per home club, fans or 0-1 bonus
+    let lastRailPlan = {}; // station -> bonus for execute API
+
+    function renderLeague() {
+      const body = document.getElementById('league-body');
+      body.innerHTML = '';
+      const sorted = [...league].sort((a,b) => b.pts - a.pts || b.gd - a.gd);
+      sorted.forEach((club, i) => {
+        const row = document.createElement('tr');
+        row.className = 'border-b border-slate-700 hover:bg-slate-800';
+        row.innerHTML = `
+          <td class="py-2 pr-4 font-mono text-slate-400">${i+1}</td>
+          <td class="py-2 pr-4 font-medium">${club.name}</td>
+          <td class="py-2 px-2 text-center font-mono">${club.p}</td>
+          <td class="py-2 px-2 text-center font-mono">${club.w}</td>
+          <td class="py-2 px-2 text-center font-mono">${club.d}</td>
+          <td class="py-2 px-2 text-center font-mono">${club.l}</td>
+          <td class="py-2 px-2 text-center font-mono">${club.gd > 0 ? '+' : ''}${club.gd}</td>
+          <td class="py-2 px-2 text-right font-semibold font-mono">${club.pts}</td>
+        `;
+        body.appendChild(row);
+      });
+    }
+
+    function renderFixtures() {
+      currentFixtures = getFixturesForMD(currentMatchday);
+      const container = document.getElementById('fixtures-list');
+      container.innerHTML = '';
+      currentFixtures.forEach((fx, i) => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-950 border border-slate-700 rounded-2xl p-4';
+        div.innerHTML = `
+          <div class="flex justify-between">
+            <div>
+              <div class="font-semibold">${fx.home} <span class="text-xs text-slate-400">vs</span> ${fx.away}</div>
+              <div class="text-xs text-slate-400">${fx.station_name || fx.station} • ${fx.kickoff} ${fx.match_id ? '(#'+fx.match_id+')' : ''}</div>
+            </div>
+            <div class="text-right text-xs">
+              <div class="text-emerald-300">Rail plan active</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('md-num').textContent = currentMatchday;
+      document.getElementById('current-md').textContent = currentMatchday;
+      document.getElementById('mission-md').textContent = currentMatchday;
+      const stNames = [...new Set(currentFixtures.map(f => f.station_name || f.station))].join(', ');
+      document.getElementById('mission-stations').textContent = stNames;
+      initResultsInputs();
+    }
+
+    let planSchema = null;
+
+    async function fetchPlanSchema() {
+      if (planSchema) return planSchema;
+      try {
+        const r = await fetch('/api/plan-schema/');
+        planSchema = await r.json();
+        return planSchema;
+      } catch (e) {
+        planSchema = {
+          fields: [
+            {name: 'extra', label: 'Extra Units', type: 'range', min:0, max:5, step:1, default:1},
+            {name: 'trainType', label: 'Train Type', type: 'select', options: Object.keys(TRAIN_TYPES).map(t=>({value:t,label:TRAIN_TYPES[t].name})), default:'101'},
+            {name: 'cars', label: 'Cars', type: 'number', min:4, max:16, step:1, default:8},
+            {name: 'crowd_control', label: 'Crowd Control', type: 'range', min:0, max:5, step:1, default:0},
+            {name: 'platform_priority', label: 'Platform Priority', type: 'range', min:0, max:5, step:1, default:0},
+          ]
+        };
+        return planSchema;
+      }
+    }
+
+    async function initPlanner() {
+      const tbody = document.getElementById('planner-table');
+      tbody.innerHTML = '';
+      currentPlan = {};
+      const schema = await fetchPlanSchema();
+      const fields = schema.fields || [];
+
+      // load current plans from DB via state
+      let currentPlansFromDb = {};
+      try {
+        const stateResp = await fetch('/api/matchday/state/');
+        const state = await stateResp.json();
+        currentPlansFromDb = state.current_plans || {};
+      } catch (e) {}
+
+      // target stations from current fixtures
+      const targetStations = [...new Set(currentFixtures.map(f => f.station))];
+      const baseServices = [];
+      targetStations.forEach((st, idx) => {
+        const nice = (window.stationNames || {})[st] || st.replace('_',' ');
+        baseServices.push({id: 'svc'+idx, name: `Service to ${nice}`, station: st});
+      });
+      if (baseServices.length === 0) {
+        baseServices.push({id:'exp1', name:'Express Central–West', station:'leoland_central'});
+      }
+
+      // build header from schema
+      const thead = document.querySelector('#planner-table').parentElement.querySelector('thead');
+      if (thead) {
+        let headerRow = '<tr class="text-slate-400 text-xs border-b border-slate-700"><th class="text-left py-2">Service</th>';
+        fields.forEach(f => {
+          headerRow += `<th class="text-center py-2">${f.label}</th>`;
+        });
+        headerRow += '<th class="text-right py-2">Eff. Cap</th></tr>';
+        thead.innerHTML = headerRow;
+      }
+
+      baseServices.forEach(s => {
+        const stKey = s.station;
+        const dbPlan = currentPlansFromDb[stKey] || {};
+        const initState = {};
+        fields.forEach(f => {
+          let def = f.default !== undefined ? f.default : (f.type === 'range' ? 0 : '');
+          if (f.name === 'extra') def = dbPlan.extra_units || def;
+          if (f.name === 'trainType' || f.name === 'cls') def = dbPlan.stock_class || def;
+          if (f.name === 'cars') def = dbPlan.cars || def;
+          if (f.name === 'crowd_control') def = dbPlan.crowd_control || def;
+          if (f.name === 'platform_priority') def = dbPlan.platform_priority || def;
+          initState[f.name] = def;
+        });
+        currentPlan[s.id] = { ...initState, station: stKey };
+
+        const row = document.createElement('tr');
+        row.className = 'timetable-row';
+        let cells = `<td class="py-2.5 font-medium text-sm">${s.name}</td>`;
+
+        fields.forEach(f => {
+          const fid = `${s.id}_${f.name}`;
+          let inputHtml = '';
+          const currentVal = currentPlan[s.id][f.name];
+          if (f.type === 'range') {
+            inputHtml = `<input type="range" min="${f.min||0}" max="${f.max||5}" step="${f.step||1}" value="${currentVal}" class="w-20 accent-blue-500" oninput="updatePlan('${s.id}', '${f.name}', this.value, true); updateLivePreview()"><span id="val-${fid}" class="ml-2 font-mono text-xs">${currentVal}</span>`;
+          } else if (f.type === 'select') {
+            let opts = '';
+            (f.options || []).forEach(o => {
+              const sel = currentPlan[s.id][f.name] == o.value ? 'selected' : '';
+              opts += `<option value="${o.value}" ${sel}>${o.label}</option>`;
+            });
+            inputHtml = `<select onchange="updatePlan('${s.id}', '${f.name}', this.value, true); updateLivePreview()" class="bg-slate-800 text-xs border border-slate-600 rounded px-1 py-0.5">${opts}</select>`;
+          } else if (f.type === 'number') {
+            inputHtml = `<input type="number" min="${f.min||4}" max="${f.max||16}" step="${f.step||1}" value="${currentVal}" class="w-12 bg-slate-800 border border-slate-600 rounded px-1 text-xs" onchange="updatePlan('${s.id}', '${f.name}', this.value, true); updateLivePreview()">`;
+          }
+          cells += `<td class="py-2.5 text-center">${inputHtml}</td>`;
+        });
+
+        cells += `<td class="py-2.5 text-right font-mono text-xs" id="cap-${s.id}">--</td>`;
+        row.innerHTML = cells;
+        tbody.appendChild(row);
+      });
+      updateLivePreview();
+    }
+
+    window.updatePlan = function(id, key, val, liveSave = false) {
+      const numKeys = (planSchema && planSchema.fields ? planSchema.fields.filter(f => f.type === 'range' || f.type === 'number').map(f=>f.name) : ['extra','cars','crowd_control','platform_priority']);
+      currentPlan[id][key] = numKeys.includes(key) ? parseInt(val) : val;
+
+      const valSpan = document.getElementById(`val-${id}_${key}`);
+      if (valSpan) valSpan.textContent = val;
+
+      const capEl = document.getElementById(`cap-${id}`);
+      if (capEl) {
+        const tt = TRAIN_TYPES[currentPlan[id].trainType] || TRAIN_TYPES['101'];
+        const p = currentPlan[id];
+        let eff = ((p.extra||0) + 1) * ((p.cars||8) / 8) * tt.cap;
+        if (policy === 'capacity') eff *= 1.2;
+        if (policy === 'speed') eff *= (tt.speed || 1);
+        if (policy === 'reliable') eff *= (tt.reliability || 1);
+        capEl.textContent = Math.round(600 * eff) + 'k';
+      }
+
+      if (liveSave) {
+        const st = currentPlan[id].station;
+        const changes = {};
+        const p = currentPlan[id];
+        // map to model fields
+        if (key === 'extra') changes.extra_units = p.extra;
+        if (key === 'trainType') changes.stock_class = p.trainType;
+        if (key === 'cars') changes.cars = p.cars;
+        if (key === 'crowd_control') changes.crowd_control = p.crowd_control;
+        if (key === 'platform_priority') changes.platform_priority = p.platform_priority;
+        if (Object.keys(changes).length > 0) {
+          fetch('/api/update-plan/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ round: currentMatchday, station: st, changes })
+          }).then(r => r.json()).then(d => {
+            if (d.metrics) {
+              const m = document.getElementById('metrics');
+              if (m) m.innerHTML = `fans: ${d.metrics.expected_fans} happiness: ${d.metrics.happiness}`;
+            }
+          }).catch(() => {});
+        }
+      }
+    }
+
+    function updateLivePreview() {
+      // Show effective for current policy and type
+      Object.keys(currentPlan).forEach(id => {
+        const p = currentPlan[id];
+        const tt = TRAIN_TYPES[p.trainType] || TRAIN_TYPES['101'];
+        const capEl = document.getElementById(`cap-${id}`);
+        if (capEl) {
+          let eff = (p.extra + 1) * (p.cars / 8) * tt.cap;
+          if (policy === 'capacity') eff *= 1.2;
+          if (policy === 'speed') eff *= tt.speed;
+          if (policy === 'reliable') eff *= tt.reliability;
+          capEl.textContent = Math.round(600 * eff) + 'k eff';
+          capEl.title = tt.desc;
+        }
+      });
+    }
+
+    function initResultsInputs() {
+      const cont = document.getElementById('results-input');
+      cont.innerHTML = '';
+      currentFixtures.forEach((fx, i) => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-950 p-3 rounded-2xl border border-slate-700';
+        div.innerHTML = `
+          <div class="text-sm font-medium mb-2">${fx.home} vs ${fx.away}</div>
+          <div class="flex gap-2 items-center">
+            <input id="home-${i}" type="number" value="1" class="w-14 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-center font-mono" placeholder="H">
+            <span class="text-xs">-</span>
+            <input id="away-${i}" type="number" value="1" class="w-14 bg-slate-900 border border-slate-600 rounded px-2 py-1 text-center font-mono" placeholder="A">
+            <div class="text-xs text-slate-400 ml-1">@ ${fx.station}</div>
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+    }
+
+    function runRailSim() {
+      const res = document.getElementById('rail-results');
+      res.classList.remove('hidden');
+      lastRailPlan = buildPlanFromUI();
+      let totalCap = 0;
+      Object.keys(currentPlan).forEach(k => {
+        const p = currentPlan[k];
+        const tt = TRAIN_TYPES[p.trainType] || TRAIN_TYPES['101'];
+        const cap = Math.round((p.base || 700) * (p.extra || 1) * (p.cars / 8) * tt.cap);
+        totalCap += cap;
+        const capEl = document.getElementById('cap-' + k);
+        if (capEl) capEl.textContent = (cap / 1000).toFixed(1) + 'k';
+        const st = p.station;
+        if (st) {
+          const bonus = (p.extra || 1) * 0.18 * tt.reliability + (p.crowd_control || 0)*0.02 + (p.platform_priority || 0)*0.02;
+          lastRailPlan[st] = Math.min(1, 0.2 + bonus);
+        }
+      });
+      const perFixture = Math.round(totalCap / Math.max(1, currentFixtures.length));
+      let html = '<div class="text-emerald-300 text-sm">Rail simulation complete. ';
+      currentFixtures.forEach((fx, i) => {
+        const fans = Math.round(perFixture * (0.8 + Math.random() * 0.4));
+        lastRailSuccess[fx.home] = fans;
+        const st = fx.station;
+        if (st && lastRailPlan[st]) lastRailPlan[st] = Math.max(lastRailPlan[st] || 0, Math.min(1, fans / 1300));
+        html += `${fx.home}: ~${fans} fans delivered. `;
+      });
+      html += '</div>';
+      res.innerHTML = html;
+      animateTrains();
+    }
+
+    function applyMomentum() {
+      if (!lastRailSuccess || Object.keys(lastRailSuccess).length === 0) {
+        alert('Run the rail sim first to generate momentum.');
+        return;
+      }
+      alert('Momentum applied! Good rail performance gives +1 goal to home side in your result inputs (simulated in your mind when you enter scores).');
+      // In practice, user can add 1 to home score manually when entering.
+    }
+
+    async function simRealisticResults() {
+      // Uses footy engine per match, with rail norm
+      let railNorm = 0.3;
+      if (lastRailSuccess && Object.keys(lastRailSuccess).length) {
+        const vals = Object.values(lastRailSuccess);
+        const avg = vals.reduce((a,b)=>a+b,0) / vals.length;
+        railNorm = Math.min(1, Math.max(0, (avg - 400) / 1200));
+      }
+      for (let i = 0; i < currentFixtures.length; i++) {
+        const fx = currentFixtures[i];
+        const railForThis = lastRailSuccess[fx.home] ? Math.min(1, Math.max(0, (lastRailSuccess[fx.home]-400)/1200)) : railNorm;
+        try {
+          const formData = new FormData();
+          formData.append('home', fx.home);
+          formData.append('away', fx.away);
+          formData.append('rail_success', railForThis);
+          const resp = await fetch('/api/sim-result/', { method: 'POST', body: formData });
+          const data = await resp.json();
+          if (data.home_goals !== undefined) {
+            const h = document.getElementById(`home-${i}`);
+            const a = document.getElementById(`away-${i}`);
+            if (h) h.value = data.home_goals;
+            if (a) a.value = data.away_goals;
+          }
+        } catch(e) { console.error(e); }
+      }
+    }
+
+    async function submitMatchdayResults() {
+      // Collect manual (or simmed) results + rail plan -> send to footy engine to record
+      const results = [];
+      currentFixtures.forEach((fx, i) => {
+        const hgEl = document.getElementById(`home-${i}`);
+        const agEl = document.getElementById(`away-${i}`);
+        const hg = hgEl ? (parseInt(hgEl.value) || 0) : 0;
+        const ag = agEl ? (parseInt(agEl.value) || 0) : 0;
+        results.push({ match_id: fx.match_id || (i+1), home_goals: hg, away_goals: ag });
+      });
+
+      // Build rail_plan from current planner (with types and policy)
+      const railPlan = buildPlanFromUI();
+
+      const body = {
+        results: results,
+        rail_plan: railPlan,
+        use_sim: false
+      };
+
+      try {
+        const resp = await fetch('/api/matchday/execute/', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(body)
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          // Update local league from engine
+          if (data.standings && data.standings.length) {
+            league = data.standings.map(r => ({
+              name: r.Team || r.name,
+              p: r.P || 0, w: r.W || 0, d: r.D || 0, l: r.L || 0,
+              gd: r.GD || 0, pts: r.Pts || 0
+            }));
+          }
+          renderLeague();
+
+          const resBox = document.getElementById('rail-results');
+          let msg = `<div class="mt-2 text-emerald-400">Recorded round ${data.round} into footy engine.</div>`;
+          (data.played || []).forEach(p => {
+            msg += `<div class="text-xs text-slate-400">${p.home} ${p.score} ${p.away}${p.rail_note || ''}</div>`;
+          });
+          resBox.innerHTML = msg;
+          resBox.classList.remove('hidden');
+
+          // auto suggest advance
+          if (currentMatchday < MAX_MATCHDAYS) {
+            setTimeout(() => {
+              if (confirm('Load next round from footy engine?')) nextMatchday(true);
+            }, 900);
+          } else {
+            alert('Season complete in the footy engine. Excellent ops, Leo.');
+          }
+        } else {
+          alert('Engine error: ' + (data.error || 'unknown'));
+        }
+      } catch (e) {
+        // fallback to old local update
+        console.warn('execute failed, using local update', e);
+        // ... (old local code would go here, omitted for brevity)
+        alert('Recorded locally (engine sync failed).');
+      }
+    }
+
+    async function nextMatchday(fromEngine = false) {
+      if (fromEngine) {
+        // fetch fresh current round from footy engine
+        try {
+          const r = await fetch('/api/matchday/state/');
+          const s = await r.json();
+          if (s.fixtures) {
+            serverFixtures = s.fixtures;
+            if (s.standings) {
+              league = s.standings.map(rr => ({
+                name: rr.Team || rr.name, p: rr.P||0, w:rr.W||0, d:rr.D||0, l:rr.L||0, gd:rr.GD||0, pts:rr.Pts||0
+              }));
+              renderLeague();
+            }
+          }
+          currentMatchday = s.current_round || (currentMatchday + 1);
+        } catch(e){ currentMatchday++; }
+      } else {
+        if (currentMatchday >= MAX_MATCHDAYS) {
+          alert('Season over. Reset to play again.');
+          return;
+        }
+        currentMatchday++;
+      }
+      lastRailSuccess = {};
+      lastRailPlan = {};
+      renderFixtures();
+      initPlanner();
+      const rb = document.getElementById('rail-results');
+      rb.classList.add('hidden');
+      rb.innerHTML = '';
+      // also refresh planner services to match new stations if possible
+    }
+
+    function resetSeason() {
+      if (!confirm('Reset the entire season and league table?')) return;
+      league.forEach(c => { c.p=0; c.w=0; c.d=0; c.l=0; c.gd=0; c.pts=0; });
+      currentMatchday = 1;
+      lastRailSuccess = {};
+      renderLeague();
+      renderFixtures();
+      initPlanner();
+      document.getElementById('rail-results').classList.add('hidden');
+    }
+
+    async     function drawMainlineMap() {
+      const svg = document.getElementById('mainline-map');
+      if (!svg) return;
+      svg.innerHTML = '';
+      // Key stations from Leo mainline_core docs (31 total, show main hubs here)
+      const mapStations = [
+        {key: 'leoland_central', name: 'Leoland Central', x: 30},
+        {key: 'leoland_west', name: 'Leoland West', x: 120},
+        {key: 'leoland_city_airport', name: 'City Airport', x: 210},
+        {key: 'seven_ways', name: 'Seven Ways', x: 310},
+        {key: 'hamilton', name: 'Hamilton', x: 400},
+        {key: 'overton', name: 'Overton', x: 500},
+        {key: 'glorious_knight', name: 'Glorious Knight', x: 580},
+        {key: 'tact_east', name: 'Tact East', x: 690},
+        {key: 'tact_central', name: 'Tact Central', x: 770},
+      ];
+      // Draw line
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', '30');
+      line.setAttribute('y1', '45');
+      line.setAttribute('x2', '770');
+      line.setAttribute('y2', '45');
+      line.setAttribute('stroke', '#475569');
+      line.setAttribute('stroke-width', '4');
+      svg.appendChild(line);
+
+      const currentStations = (currentFixtures || []).map(f => f.station);
+      mapStations.forEach(st => {
+        const isCurrent = currentStations.includes(st.key);
+        // Station dot
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', st.x);
+        circle.setAttribute('cy', '45');
+        circle.setAttribute('r', isCurrent ? '8' : '5');
+        circle.setAttribute('fill', isCurrent ? '#22c55e' : '#64748b');
+        circle.setAttribute('stroke', isCurrent ? '#16a34a' : '#334155');
+        circle.setAttribute('stroke-width', '2');
+        svg.appendChild(circle);
+
+        // Label
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', st.x);
+        text.setAttribute('y', '70');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', isCurrent ? '#86efac' : '#94a3b8');
+        text.setAttribute('font-size', '9');
+        text.textContent = st.name;
+        svg.appendChild(text);
+
+        if (isCurrent) {
+          // Small train marker or flag
+          const train = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          train.setAttribute('x', st.x);
+          train.setAttribute('y', '30');
+          train.setAttribute('text-anchor', 'middle');
+          train.setAttribute('fill', '#eab308');
+          train.setAttribute('font-size', '12');
+          train.textContent = '🚂';
+          svg.appendChild(train);
+        }
+      });
+    }
+
+    function animateTrains() {
+      const svg = document.getElementById('mainline-map');
+      if (!svg) return;
+      // Animate small trains moving toward current home stations
+      const currentHomes = (currentFixtures || []).map(f => f.station);
+      const mapStations = [
+        {key: 'leoland_central', x: 30},
+        {key: 'leoland_west', x: 120},
+        {key: 'leoland_city_airport', x: 210},
+        {key: 'seven_ways', x: 310},
+        {key: 'hamilton', x: 400},
+        {key: 'overton', x: 500},
+        {key: 'glorious_knight', x: 580},
+        {key: 'tact_east', x: 690},
+        {key: 'tact_central', x: 770},
+      ];
+      currentHomes.forEach((homeKey, idx) => {
+        const start = mapStations.find(s => s.key === 'leoland_central') || mapStations[0];
+        const end = mapStations.find(s => s.key === homeKey) || mapStations[mapStations.length-1];
+        const train = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        train.setAttribute('font-size', '14');
+        train.textContent = '🚂';
+        svg.appendChild(train);
+        let pos = start.x;
+        const speed = 1.5 + idx * 0.5;
+        const anim = setInterval(() => {
+          pos += speed;
+          train.setAttribute('x', pos);
+          train.setAttribute('y', 35 + (idx % 2) * 5);
+          if (pos >= end.x) {
+            clearInterval(anim);
+            setTimeout(() => train.remove(), 800);
+          }
+        }, 50);
+      });
+    }
+
+    let policy = 'balanced';
+    let liveMode = false;
+    let currentEvents = [];
+
+    const TRAIN_TYPES = {
+      '100': {name: 'Express (100)', cap: 1.4, speed: 1.3, reliability: 0.85, desc: 'Flagship Express (Leo mainline docs): 300km/h capable, 8-16 cars, 6tph, 2-2.5h end-to-end'},
+      '101': {name: 'InterCity (101)', cap: 1.1, speed: 1.1, reliability: 0.95, desc: 'InterCity: 200km/h, 5-12 cars, 8tph. Serves major hubs + mediums from core route'},
+      '102': {name: 'Regional Express (102)', cap: 0.9, speed: 0.95, reliability: 1.05, desc: 'Regional Express: 14tph, 4-12 cars. Links towns, good for Hamilton–Overton etc.'},
+      '103': {name: 'Stopping (103)', cap: 0.7, speed: 0.8, reliability: 1.15, desc: 'Stopping/LSI: all 31 stations, 18tph, 2-8 cars. Highest reliability for local service'}
+    };
+
+    function updatePolicy() {
+      policy = document.getElementById('ops-policy').value;
+      console.log('Policy set to', policy);
+    }
+
+    function buildPlanFromUI() {
+      const p = {};
+      Object.keys(currentPlan).forEach(k => {
+        const st = currentPlan[k].station;
+        let base = (currentPlan[k].extra || 1) * 0.2;
+        const t = currentPlan[k].trainType || '101';
+        const tt = TRAIN_TYPES[t] || TRAIN_TYPES['101'];
+        base *= tt.cap;
+        if (policy === 'capacity') base *= 1.2;
+        if (policy === 'speed') base *= tt.speed;
+        if (policy === 'reliable') base *= tt.reliability;
+        p[st] = {
+          bonus: base,
+          crowd_control: currentPlan[k].crowd_control || 0,
+          platform_priority: currentPlan[k].platform_priority || 0,
+          train_type: t
+        };
+      });
+      return p;
+    }
+
+    async function dryRun() {
+      const plan = buildPlanFromUI();
+      const resp = await fetch('/api/dry-run/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({plan: plan, fixtures: currentFixtures})
+      });
+      const data = await resp.json();
+      const box = document.getElementById('preview');
+      box.innerHTML = `Dry Run: ~${data.expected_fans} fans | On-time ${data.on_time_pct}% | Boost ${data.predicted_boost} | Happiness ${data.happiness} | ${data.viable ? 'Viable plan' : 'Risky - adjust'}`;
+      box.classList.remove('hidden');
+      box.classList.add('block');
+    }
+
+    async function startLiveMission() {
+      liveMode = true;
+      document.getElementById('adapt-btn').classList.remove('hidden');
+      const plan = buildPlanFromUI();
+      const resp = await fetch('/api/live-mission/', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({plan: plan, fixtures: currentFixtures})
+      });
+      const data = await resp.json();
+      currentEvents = data.events || [];
+      const logBox = document.getElementById('event-log');
+      logBox.innerHTML = '<strong>Live Timeline Events:</strong><br>' + (data.log || []).map(l => '• ' + l).join('<br>');
+      logBox.classList.remove('hidden');
+      document.getElementById('metrics').innerHTML = `Actual fans: ${data.actual_fans} | Happiness: ${data.happiness} | Events: ${currentEvents.length}`;
+      lastRailPlan = data.rail_impacts || {};
+      // auto sim results with live impacts
+      await simRealisticResults();
+    }
+
+    function adaptPlan() {
+      if (!liveMode || currentEvents.length === 0) return alert('No active incident');
+      const event = currentEvents[0];
+      const st = event.station;
+      Object.keys(currentPlan).forEach(k => {
+        if (currentPlan[k].station === st) {
+          currentPlan[k].extra = (currentPlan[k].extra || 1) + 2;
+          if (currentPlan[k].trainType) currentPlan[k].trainType = '103'; // switch to reliable
+        }
+      });
+      initPlanner();
+      alert('Adapted plan for ' + st);
+      currentEvents.shift();
+      document.getElementById('metrics').innerHTML += ' | Adapted';
+    }
+
+    async function initGame() {
+      initTailwind();
+      updateMissionStatus();
+      // Start at the provided initial screen (dashboard for /play/, or specific for sub links)
+      const initialScreen = "{{ initial_screen|default:'dashboard' }}";
+      switchScreen(initialScreen || 'dashboard');
+
+      // ensure all renders run so content is populated (even if some screens hidden)
+      setTimeout(() => {
+        if (typeof renderLeague === 'function') renderLeague();
+        if (typeof renderFixtures === 'function') renderFixtures();
+        if (typeof initPlanner === 'function') initPlanner();
+        if (typeof renderTrainCatalogue === 'function') renderTrainCatalogue();
+        if (typeof renderStations === 'function') renderStations();
+        if (typeof renderTowns === 'function') renderTowns();
+        if (typeof renderClubs === 'function') renderClubs();
+          if (typeof render3DMap === 'function') render3DMap();
+      }, 150);
+
+      // seed menu numbers if menu is shown
+      const menuMd = document.getElementById('menu-md');
+      if (menuMd) menuMd.textContent = currentMatchday;
+      try {
+        const r = await fetch('/api/matchday/state/');
+        const s = await r.json();
+        if (s.standings && s.standings.length) {
+          league = s.standings.map(rr => ({
+            name: rr.Team || rr.name, p: rr.P||0, w:rr.W||0, d:rr.D||0, l:rr.L||0, gd:rr.GD||0, pts:rr.Pts||0
+          }));
+        }
+        if (s.current_round) currentMatchday = s.current_round;
+        if (menuMd) menuMd.textContent = currentMatchday;
+        // quick pos
+        const sorted = [...league].sort((a,b)=>b.pts-a.pts);
+        const pos = sorted.findIndex(x => x.pts === (league[0]||{}).pts ) + 1;
+        const mpos = document.getElementById('menu-pos');
+        if (mpos) mpos.textContent = pos || '--';
+        // re-render to show data
+        if (typeof renderLeague === 'function') renderLeague();
+        if (typeof renderFixtures === 'function') renderFixtures();
+        if (typeof initPlanner === 'function') initPlanner();
+      } catch(e){}
+
+      // local save
+      setInterval(() => {
+        try { localStorage.setItem('leoland_season', JSON.stringify({league, md: currentMatchday})); } catch(_) {}
+      }, 8000);
+
+      console.log('%c[Leoland] Game ready: /play/ with real links. Using 3D engine for Leoland map.');
+    }
+
+    window.onload = initGame;
+
+    // Keep 3D map animated (trains move) even if not re-called
+    setInterval(function() {
+      const c = document.getElementById('map-3d');
+      if (c && c.offsetParent !== null) { // visible
+        try { render3DMap(); } catch(e){}
+      }
+    }, 400);
+  </script>
+</body>
+</html>

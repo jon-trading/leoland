@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leoland Rail • Submit Note</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+    .rail-header { background: linear-gradient(to right, #0f172a, #1e2937); }
+    .ops-card { transition: transform .2s cubic-bezier(.4,0,.2,1), box-shadow .2s; }
+    .ops-card:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="border-b border-slate-800 bg-slate-900">
+    <div class="max-w-screen-xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="flex items-center gap-x-2">
+          <i class="fa-solid fa-train text-3xl text-blue-400"></i>
+          <div>
+            <span class="font-display text-2xl tracking-tighter font-semibold">LEOLAND RAIL</span>
+            <span class="pro-badge ml-1.5 px-1.5 py-0.5 bg-blue-900 text-blue-300 rounded text-[10px] font-mono">OPS</span>
+          </div>
+        </div>
+        <div class="text-xs px-2.5 py-1 bg-slate-800 rounded-full border border-slate-700 text-slate-400">NOTES</div>
+      </div>
+      <div class="flex items-center gap-x-4">
+        <a href="/matchday/" class="flex items-center gap-x-1.5 text-sm text-slate-400 hover:text-slate-200">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>Matchday Ops</span>
+        </a>
+        <a href="/admin/" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded border border-slate-700">ADMIN</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-screen-md mx-auto px-6 pt-10 pb-12">
+    <div class="mb-8">
+      <h1 class="font-display text-4xl tracking-tighter font-semibold">Submit Improvement Note</h1>
+      <p class="text-slate-400 mt-2">For Leo and future contributors. Ideas for timetables, league tables, UI, logic, data.</p>
+    </div>
+
+    {% if messages %}
+    <div class="mb-6">
+      {% for message in messages %}
+      <div class="p-4 rounded-2xl {% if message.tags == 'success' %}bg-emerald-900 text-emerald-300 border border-emerald-800{% else %}bg-slate-800{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 ops-card">
+      <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1.5">Title</label>
+          <input type="text" name="title" required class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-2xl px-4 py-3 text-sm outline-none" placeholder="e.g. Better turnaround at Seven Ways for evening kickoffs">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1.5">Category</label>
+          <select name="category" class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-2xl px-4 py-3 text-sm">
+            <option value="rail_timetable">Rail / Timetable / Services</option>
+            <option value="football_league">Football / League Tables</option>
+            <option value="ui_ux">UI / UX / Accessibility</option>
+            <option value="game_logic">Game Logic / Simulation</option>
+            <option value="data_seed">Data / Seeds / Worldbuilding</option>
+            <option value="auth_infra">Auth / Infra / Deployment</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-1.5">Details</label>
+          <textarea name="description" rows="7" required class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 rounded-3xl px-4 py-3 text-sm outline-none" placeholder="Describe the improvement. Why it matters for timetables, getting fans to games, neurodiverse use, or Leo's workflow. Reference specific stations, services, or clubs if you can."></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 transition font-semibold rounded-2xl flex items-center justify-center gap-x-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Save Note</span>
+          </button>
+          <div class="text-center text-xs text-slate-500 mt-3">Saved directly. Visible in admin for review.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="mt-6 text-xs text-slate-500 text-center">
+      This is protected by Cloudflare Access. Only allowed emails reach here.
+    </div>
+  </div>
+</body>
+</html>

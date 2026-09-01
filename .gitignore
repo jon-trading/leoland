@@ -1,23 +1,29 @@
-# Secrets and credentials
+# Secrets and local configuration
 .env
+.env.*
+!.env.example
+.envrc
 secrets/
 
-# Logs and reports
+# Runtime state
+data/persistent/
+data/*.db
+*.sqlite3
 logs/
-.cache/
-__pycache__/
 *.log
 
-# Environments
-venv/
-.envrc
+# Dependencies, environments, and generated output
 node_modules/
-*.lnk
+venv/
+.venv/
+__pycache__/
+.cache/
+dist/
+app/dist/
+.build/
+godot/.godot/
 *.tsbuildinfo
 
-node_modules/
-dist/
-.build/
-.env
-*.log
+# Operating-system artifacts
 *.lnk
+desktop.ini

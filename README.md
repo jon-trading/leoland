@@ -1,69 +1,57 @@
-# Leoland MVP
+# Leoland
 
-This repository is the canonical server-side source-of-truth for the imported `leoland-mvp` prototype.
+Leoland is a rail-network management and football-league simworld. Timetables,
+stations, rolling stock, clubs, fixtures, and matchday movement are one
+data-backed product rather than separate prototypes.
 
-Leoland is a Leo-first country leadership / governance game in early prototype form. It is values-led, mobile-first and desktop-friendly, and built to grow from a clean world seed rather than from buried constants.
+## Source and runtime
 
-## Origin
+This Git repository is the canonical source. In the Lab parent it is checked out
+at `/srv/apps/leoland`.
 
-- imported snapshot source: `/home/jon/leoland-mvp`
-- canonical server repo: `/srv/leoland/leoland-mvp`
+The current live containers still bind the older deployment copy at
+`/srv/leoland/leoland-v1-godot` until an explicit runtime cutover. Database
+files, secrets, build output, and Godot-generated state are not source and are
+excluded from Git.
 
-## Current runtime posture
+## Product surfaces
 
-- local TypeScript terminal prototype plus mobile-first app shell
-- entrypoint: `play.ts`
-- current run path: `npm run play`
-- type-check path: `npm run check`
-- Leo workshop path: `npm run workshop`
-- mobile shell path: `app/`
-- public deployment: none
+- `data/universe/` — editable country, region, geography, rail, club, and
+  league seeds.
+- `engine/`, `play.ts` — the TypeScript turn simulation.
+- `app/` — the React/Vite experience shell.
+- `django/` — Postgres-backed models, API, management UI, seeding, and
+  matchday operations.
+- `godot/` — the 3D rail view, reading station coordinates from the API.
+- `league_app/` — league scheduling and simulation modules.
 
-## Current project posture
-
-- canonical repo: `/srv/leoland/leoland-mvp`
-- imported snapshot source: `/home/jon/leoland-mvp`
-- current runtime shape: terminal prototype plus mobile-first app shell
-- current world seed: `data/universe/*.yaml`
-- football companion: separate sibling project later, not merged here
-
-## What the repo currently contains
-
-- a small TypeScript turn-simulation prototype
-- a canonical Leoland country + region seed
-- a bounded four-turn terminal shell
-- a mobile-first, desktop-friendly app shell with real world-state and scenarios
-- a clubs/regions seed for later cultural and regional identity work
-- a Leo inbox lane under `data/contributions/leo/`
-- a Leo-friendly documentation path for expanding the universe safely
-
-## Quick start
+## Verify
 
 ```bash
 npm ci
 npm run check
-npm run play
-npm run workshop
-cd app && npm install && cd ..
 npm run mobile:check
 npm run mobile:build
+env LEOLAND_DB_PASSWORD_FILE=/path/to/db-password \
+    LEOLAND_DJANGO_SECRET_KEY_FILE=/path/to/django-secret \
+    docker compose config --quiet
 ```
 
-## New here?
+Django and Godot runtime checks require their respective dependencies. Source
+syntax and seed/model agreement can be checked without touching the live
+deployment.
 
-Start with:
+## Run locally
 
-- [Leo onboarding pack](/srv/leoland/leoland-mvp/docs/leoland/leo_onboarding_pack_v1.md)
-- [Welcome to Leoland](/srv/leoland/leoland-mvp/docs/leoland/leoland_welcome_for_leo_v1.md)
-- [How Leo can add to Leoland](/srv/leoland/leoland-mvp/docs/leoland/how_leo_can_add_to_leoland_v1.md)
-- [Leo workshop mode](/srv/leoland/leoland-mvp/docs/leoland/leo_workshop_mode_v1.md)
+Compose requires file-backed database and Django secrets; copy
+`.env.example` to a local `.env` and point both variables at protected files.
 
-## Notes
+```bash
+docker compose up --build -d
+```
 
-This repo was promoted server-first so day-to-day development no longer depends on a laptop copy as the operational source-of-truth.
+The default loopback surfaces are:
 
-## Experience shell
-
-The mobile-first, desktop-friendly experience shell now lives in `app/`. Use the root scripts `npm run mobile:check` and `npm run mobile:build` to verify it.
-
-If you have not installed the mobile shell dependencies yet, run `cd app && npm install` once first.
+- web: `127.0.0.1:39510`
+- Postgres: `127.0.0.1:39511`
+- Django/API/admin: `127.0.0.1:39512`

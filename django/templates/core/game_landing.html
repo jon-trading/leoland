@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leoland • Play</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', system_ui, sans-serif; }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+  <div class="min-h-screen flex items-center justify-center">
+    <div class="max-w-2xl mx-auto px-6 text-center">
+      <div class="flex items-center justify-center gap-4 mb-6">
+        <i class="fa-solid fa-train text-6xl text-blue-400"></i>
+        <span class="font-display text-6xl tracking-tighter font-semibold">LEOLAND</span>
+      </div>
+      <p class="text-2xl text-slate-400 mb-2">Rail Network Manager</p>
+      <p class="text-sm text-slate-500 mb-8">Season 2026-27 • Integrated with the Leoland Football League</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <!-- Play Online -->
+        <a href="/play/"
+           class="group block bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-3xl p-8 transition-all">
+          <div class="flex items-center justify-center gap-3 mb-4">
+            <i class="fa-solid fa-globe text-4xl text-emerald-400 group-hover:scale-110 transition"></i>
+          </div>
+          <div class="font-semibold text-2xl mb-2">Play Online</div>
+          <div class="text-slate-400 text-sm">Browser game. Live missions, 3D map, rolling stock, full world simulation. Uses the Django engine + Leoland seeds.</div>
+          <div class="mt-4 text-xs bg-emerald-900 text-emerald-300 px-3 py-1 rounded inline-block">Instant • No install</div>
+        </a>
+
+        <!-- Download App -->
+        <div onclick="installApp()"
+             class="group block bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-3xl p-8 cursor-pointer transition-all">
+          <div class="flex items-center justify-center gap-3 mb-4">
+            <i class="fa-solid fa-download text-4xl text-blue-400 group-hover:scale-110 transition"></i>
+          </div>
+          <div class="font-semibold text-2xl mb-2">Download App</div>
+          <div class="text-slate-400 text-sm">Install as Windows desktop app (PWA). Runs standalone with the full game UI. Or build the React shell.</div>
+          <div class="mt-4 text-xs bg-blue-900 text-blue-300 px-3 py-1 rounded inline-block">Windows • Standalone</div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <p class="text-sm text-slate-400 mb-2">Login as (for direct access / no CF header - never prompted for creds on port forward):</p>
+        <a href="/play/?as_user=jon@jon-trading.com" class="inline-block px-4 py-2 bg-blue-700 hover:bg-blue-600 rounded mr-2">Login as jon@jon-trading.com (you)</a>
+        <a href="/play/?as_user=leo.green@student.cga.school" class="inline-block px-4 py-2 bg-green-700 hover:bg-green-600 rounded">Login as leo.green@student.cga.school (Leo)</a>
+      </div>
+
+      <div class="text-xs text-slate-500">
+        Leoland worldbuild: 31-station Mainline • 5 clubs • Real timetables + football effects • DB-backed live state<br>
+        Direct access (port forward 39512): logs in as jon@jon-trading.com (or ?as_user=leo.green@student.cga.school)<br>
+        In-game: use the top nav → README for full project notes.
+      </div>
+      <div class="mt-4">
+        <a href="/admin/" class="text-xs text-slate-400 hover:text-white">Admin / Data Management</a>
+        <span class="mx-2">•</span>
+        <a href="/suggest/" class="text-xs text-slate-400 hover:text-white">Feedback</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function installApp() {
+      if ('serviceWorker' in navigator && 'BeforeInstallPromptEvent' in window) {
+        // trigger install if available
+        alert('Use the browser install prompt (address bar icon) or "Add to desktop" in Chrome/Edge on Windows for the PWA version.');
+        window.location = '/play/';
+      } else {
+        alert('To install as Windows app: Open /play/ in Edge or Chrome, then use the install icon in the address bar or menu > Install Leoland.');
+        window.location = '/play/';
+      }
+    }
+    // PWA manifest already served
+  </script>
+</body>
+</html>

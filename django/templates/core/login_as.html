@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login • Leoland</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-200 flex items-center justify-center min-h-screen">
+  <div class="max-w-md w-full px-6">
+    <div class="text-center mb-8">
+      <i class="fa-solid fa-train text-6xl text-blue-400 mb-4"></i>
+      <h1 class="font-display text-4xl tracking-tighter font-semibold">LEOLAND RAIL</h1>
+      <p class="text-slate-400">Choose your identity (for direct access)</p>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+      <form method="post">
+        {% csrf_token %}
+        <div class="space-y-4">
+          <label class="block">
+            <input type="radio" name="email" value="jon@jon-trading.com" checked class="mr-2">
+            <span class="font-medium">jon@jon-trading.com (you - maintainer)</span>
+          </label>
+          <label class="block">
+            <input type="radio" name="email" value="leo.green@student.cga.school" class="mr-2">
+            <span class="font-medium">leo.green@student.cga.school (Leo)</span>
+          </label>
+        </div>
+        <button type="submit" class="mt-6 w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-2xl">
+          Login &amp; Play
+        </button>
+      </form>
+    </div>
+
+      <p class="text-xs text-slate-500 text-center mt-4">
+        On public domain with CF Access, you will be prompted for real creds (add jon@jon-trading.com and Leo's email to the policy if not already).<br>
+        Direct/port-forward or no header uses this chooser.
+      </p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:17
+    container_name: leoland-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: leoland
+      POSTGRES_USER: leoland
+      POSTGRES_PASSWORD_FILE: /run/secrets/leoland_db_password
+    ports:
+      - "127.0.0.1:39511:5432"
+    volumes:
+      - leoland_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leoland -d leoland"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    secrets:
+      - leoland_db_password
+
+  django:
+    image: python:3.12-slim
+    container_name: leoland-django
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - .:/app
+      - leoland_data:/app/data/persistent
+    ports:
+      - "127.0.0.1:39512:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db
+      - DB_NAME=leoland
+      - DB_USER=leoland
+      - DB_PASSWORD_FILE=/run/secrets/leoland_db_password
+      - DB_PORT=5432
+      - DJANGO_DEBUG=0
+      - SECRET_KEY_FILE=/run/secrets/leoland_django_secret_key
+      - ALLOWED_HOSTS=leoland.jon-trading.com,localhost,127.0.0.1,django
+      - PYTHONPATH=/app:/app/django
+    command: >
+      bash -c "
+        pip install --quiet -r /app/django/requirements.txt &&
+        cd /app/django &&
+        python manage.py migrate &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+    secrets:
+      - leoland_db_password
+      - leoland_django_secret_key
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: leoland-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:39510:80"
+    volumes:
+      - ./app/dist:/usr/share/nginx/html:ro
+      - ./ops/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - django
+
+volumes:
+  leoland_pgdata:
+  leoland_data:
+
+secrets:
+  leoland_db_password:
+    file: ${LEOLAND_DB_PASSWORD_FILE:?set LEOLAND_DB_PASSWORD_FILE to a local secret file}
+  leoland_django_secret_key:
+    file: ${LEOLAND_DJANGO_SECRET_KEY_FILE:?set LEOLAND_DJANGO_SECRET_KEY_FILE to a local secret file}

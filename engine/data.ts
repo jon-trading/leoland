@@ -40,6 +40,46 @@ export const starterDeck: Decision[] = [
     ],
   },
   {
+    id: "mainline_capacity_upgrade",
+    turn: 1,
+    title: "Mainline Capacity Upgrade",
+    description: "Fund Leoland Mainline upgrades: additional Class 100/500 stock (250-300 km/h), depot expansions at Leoland Central/Tact Central/Seven Ways, LSI corridor work (Welford/Woodmere/Netherton). Shared infrastructure forces tradeoffs between flagship express and regional equity.",
+    issueTag: "regional_inequality",
+    regionTags: ["eastbridge", "riverglass", "southwatch"],
+    options: [
+      {
+        label: "Balanced fleet and LSI priority",
+        summary: "Mixed 8-16 car formations + suburban upgrades lift cohesion and edge trust; costs hit GDP but legacy rises.",
+        effects: [
+          { stat: "trust", amount: 4 },
+          { stat: "cohesion", amount: 3 },
+          { stat: "gdp", amount: -8000000000 },
+          { stat: "legacyScore", amount: 4 },
+        ],
+        regionEffects: [
+          { regionKey: "eastbridge", stat: "publicServicePressure", amount: -4 },
+          { regionKey: "southwatch", stat: "mood", amount: 3 },
+          { regionKey: "riverglass", stat: "trust", amount: 2 },
+        ],
+      },
+      {
+        label: "Express flagship focus only",
+        summary: "Prioritise Class 100/500 on core Leoland Central-Tact runs for prestige and speed; regions feel bypassed.",
+        effects: [
+          { stat: "trust", amount: -2 },
+          { stat: "cohesion", amount: -3 },
+          { stat: "gdp", amount: 2000000000 },
+          { stat: "legacyScore", amount: -1 },
+        ],
+        regionEffects: [
+          { regionKey: "eastbridge", stat: "mood", amount: 2 },
+          { regionKey: "southwatch", stat: "economicPressure", amount: 5 },
+          { regionKey: "riverglass", stat: "publicServicePressure", amount: 3 },
+        ],
+      },
+    ],
+  },
+  {
     id: "school_meal_compact",
     turn: 1,
     title: "School Meal Compact",

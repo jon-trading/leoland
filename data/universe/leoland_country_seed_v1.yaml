@@ -3,8 +3,12 @@ country:
   short_description: Large North Atlantic island democracy balancing prosperity, fairness, and long-horizon stewardship.
   geography: large_north_atlantic_island_nation
   eu_membership: true
-  population: 277000000
-  electorate: 201000000
+  population: 98000000
+  electorate: 72000000
+  physical_size:
+    length_km: 920
+    width_km: 410
+    notes: North-south elongated island; mainline runs roughly along the long axis.
   capital_city: Leograd
   major_cities:
     - Leograd
@@ -56,3 +60,72 @@ country:
     - Leoland has strong regional political variation.
     - National identity mixes solidarity, competence, and proud local loyalties.
     - Public trust is a central design axis rather than background lore.
+  infrastructure:
+    mainline:
+      name: Leoland Mainline
+      description: Primary national railway corridor linking Leoland and Tact. Flagship high-capacity passenger corridor combining high-speed, intercity, regional, local and metropolitan services on shared infrastructure.
+      route_stations: 31
+      max_operating_speed_kmh: 250
+      design_speed_kmh: 300
+      key_hubs:
+        - name: Leoland Central
+          platforms: 25
+          pax_per_year_m: 275
+          departures_per_hour: 41
+          notes: All terminal platforms; dynamic allocation; busiest hub
+        - name: Tact Central
+          platforms: 20
+          pax_per_year_m: 200
+        - name: Leoland West
+          pax_per_year_m: 165
+        - name: Tact East
+          pax_per_year_m: 130
+        - name: Leoland City Airport
+          pax_per_year_m: 120
+      rolling_stock_classes:
+        - class: 100
+          role: Express
+          max_speed_kmh: 300
+          operating_speed_kmh: 250
+          manufacturer: Leoland Rail Systems
+          typical_cars: [8, 12, 16]
+        - class: 101
+          role: InterCity
+          max_speed_kmh: 200
+          manufacturer: Leoland Rail Systems
+          typical_cars: [5, 8, 10, 12]
+        - class: 102
+          role: Regional Express
+          max_speed_kmh: 200
+          manufacturer: Metropolitan Commute Designers
+          typical_cars: [4, 5, 8, 10, 12]
+        - class: 103
+          role: Stopping / LSI
+          max_speed_kmh: 150
+          manufacturer: Metropolitan Commute Designers
+          typical_cars: [2, 3, 4, 5, 6, 8]
+        - class: 500
+          role: Airline Connect
+          max_speed_kmh: 300
+          operating_speed_kmh: 250
+          manufacturer: Leoland Rail Systems
+      service_frequencies_tph:
+        express: 6
+        intercity: 8
+        regional_express: 14
+        stopping: 18
+      depots:
+        major: [Leoland Central, Leoland West, Tact Central]
+        large: [Tact East, Leoland City Airport, Tact Airfield, Seven Ways]
+        medium: [Hamilton, Overton, Crookhorn]
+        small: [Peverley, Everly, Langstone]
+      lsi_corridors:
+        - Northern via Welford
+        - Southern via Woodmere
+        - Eastern via Netherton
+        - West Line (Leoland Central <-> Leoland West)
+      operating_notes:
+        - Multiple service layers share infrastructure with varied stopping patterns.
+        - High throughput via short dwells, rapid dispatch, efficient turnarounds.
+        - Selective Door Operation (SDO) on some short-platform routes.
+        - Designed as realistic national railway, not repeating metro timetable.
