@@ -1,50 +1,47 @@
 # Leoland Runtime Posture v1
 
-## Current runtime truth
+## Source and activation
 
-Leoland runs on stackhost1 as a local TypeScript playable shell.
+- Canonical source checkout on stackhost1: `/srv/apps/leoland`.
+- Canonical Compose file: `/srv/apps/leoland/docker-compose.yml`.
+- Stable Compose project name: `leoland-v1-godot`.
+- Stable volumes: `leoland-v1-godot_leoland_pgdata` and
+  `leoland-v1-godot_leoland_data`.
+- Protected runtime inputs live under `/srv/jbase_data/apps/leoland`; they are
+  runtime state, never Git source.
+- Server-side Compose operations use
+  `scripts/ops/compose_leoland_runtime.sh`.
 
-Verified command:
+The compatibility project and volume names must not change merely because the
+canonical source directory changed. Plain Compose activation that would infer
+the project name from a checkout directory is not an authorised deployment
+path.
 
-```bash
-npm run play
-```
+## Current stack
 
-## Environment
+The deployed product consists of:
 
-- Node.js: `v18.19.0`
-- npm: `9.2.0`
-- TypeScript execution: `ts-node`
+- PostgreSQL 17 (`db`);
+- the Django application/API (`django`);
+- the built React/Vite experience served by Nginx (`web`).
 
-## Current outcome
+The Django and web services run from commit-labelled images built by the
+guarded release path. They do not bind the mutable source checkout. PostgreSQL
+uses its stable named data volume; Django retains only the product data volume.
 
-The current build path is healthy enough to:
+The TypeScript simulation, Django models and API, React experience, Godot view,
+and tracked universe data are surfaces of this one product repository. They
+are not separate products or substitute sources of runtime truth.
 
-- install dependencies with `npm ci`
-- type-check with `npm run check`
-- run the prototype from the canonical repo path
-- load Leoland world seed data from repo-tracked YAML
-- accept live player input through the terminal
-- append Leo ideas through `npm run workshop`
+## Runtime boundaries
 
-## Current limitations
+- Web: `127.0.0.1:39510`.
+- PostgreSQL diagnostics: `127.0.0.1:39511`.
+- Django diagnostics: `127.0.0.1:39512`.
+- Public access is through the Lab edge, not a wildcard Django host binding.
+- Database and Django secrets are file-backed and must remain outside Git.
 
-- no public runtime
-- no dev server
-- no persistence layer
-- no database
-- no container/runtime topology yet
-- current runtime is still terminal-first and intentionally lightweight
-
-## Operational posture
-
-- canonical server repo: `/srv/leoland/leoland-mvp`
-- imported snapshot source: `/home/jon/leoland-mvp`
-- laptop is not required for day-to-day source-of-truth after intake
-
-## Product posture
-
-- current posture: terminal-first prototype
-- next sensible runtime: tiny local playable shell
-- later possible domain: `leoland.jon-trading.com`
-- later hosted posture should follow the simulator, not lead it
+Before a deployment, verify the canonical checkout, build the experience,
+validate Compose through the wrapper, take a fresh PostgreSQL backup, and
+record rollback evidence. A source checkout appearing under `/srv/apps` does
+not itself make it live.

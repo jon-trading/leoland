@@ -50,6 +50,15 @@ Compose requires file-backed database and Django secrets; copy
 docker compose up --build -d
 ```
 
+On the Lab host, use the guarded runtime wrapper. It fixes the compatibility
+project name, resolves the exact Lab-declared product release, and validates
+the protected runtime inputs before Compose runs:
+
+```bash
+scripts/ops/compose_leoland_runtime.sh config --quiet
+scripts/ops/compose_leoland_runtime.sh up -d
+```
+
 The default loopback surfaces are:
 
 - web: `127.0.0.1:39510`
