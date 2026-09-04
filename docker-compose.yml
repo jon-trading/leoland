@@ -37,7 +37,7 @@ services:
     image: "leoland-django:${LAB_RELEASE_COMMIT:?set by the guarded runtime wrapper}"
     container_name: leoland-django
     restart: unless-stopped
-    working_dir: /app
+    working_dir: /app/django
     volumes:
       - leoland_data:/app/data/persistent
     ports:
