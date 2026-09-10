@@ -50,11 +50,15 @@ services:
       - DB_PASSWORD_FILE=/run/secrets/leoland_db_password
       - DB_PORT=5432
       - DJANGO_DEBUG=0
+      - CLOUDFLARE_ACCESS_TEAM_DOMAIN=yellow-night-031d.cloudflareaccess.com
+      - CLOUDFLARE_ACCESS_AUD=c46ff7eb3412f19ac870a00d6dd429e9258fc3a1194f16e7c00e35978c2bd7a2
+      - LEOLAND_ADMIN_EMAIL=jon@jon-trading.com
+      - LEOLAND_ALLOWED_EMAILS=jon@jon-trading.com,leo.green@student.cga.school
       - SECRET_KEY_FILE=/run/secrets/leoland_django_secret_key
       - ALLOWED_HOSTS=leoland.jon-trading.com,localhost,127.0.0.1,django
       - PYTHONPATH=/app:/app/django
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/', timeout=3).read()\""]
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/manifest.json', timeout=3).read()\""]
       interval: 10s
       timeout: 5s
       retries: 12

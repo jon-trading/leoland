@@ -152,3 +152,44 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Cloudflare Access identity boundary.
+# Production authentication is accepted only from a cryptographically
+# validated Access JWT for this exact application.
+CLOUDFLARE_ACCESS_TEAM_DOMAIN = os.environ.get(
+    'CLOUDFLARE_ACCESS_TEAM_DOMAIN',
+    ''
+).strip().rstrip('/')
+
+CLOUDFLARE_ACCESS_AUD = os.environ.get(
+    'CLOUDFLARE_ACCESS_AUD',
+    ''
+).strip()
+
+LEOLAND_ADMIN_EMAIL = os.environ.get(
+    'LEOLAND_ADMIN_EMAIL',
+    ''
+).strip().lower()
+
+
+LEOLAND_ALLOWED_EMAILS = {
+    value.strip().lower()
+    for value in os.environ.get(
+        'LEOLAND_ALLOWED_EMAILS',
+        ''
+    ).split(',')
+    if value.strip()
+}
+
+
+# API authorization is fail-closed by default.
+# CloudflareAccessMiddleware validates the external Access assertion and
+# establishes request.user; DRF then independently requires that user.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "core.authentication.CloudflareDjangoUserAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}

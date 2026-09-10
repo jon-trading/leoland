@@ -1,68 +1,133 @@
 import logging
-from django.contrib.auth import get_user_model, login
+
+import jwt
 from django.conf import settings
+from django.contrib.auth import get_user_model, login
+from django.shortcuts import redirect
 from django.utils.deprecation import MiddlewareMixin
 
 logger = logging.getLogger(__name__)
 
+
 class CloudflareAccessMiddleware(MiddlewareMixin):
     """
-    Trust Cloudflare Access headers for authentication.
-    Expects CF to be configured as an Access Application in front of this service.
-    Headers like Cf-Access-Authenticated-User-Email will be present for authenticated users.
+    Authenticate production requests only from a validated Cloudflare Access JWT.
+
+    DEBUG mode retains the explicit ?as_user= development convenience.
+    Header names or email values alone are never authentication evidence.
     """
+
+    def _access_email(self, request):
+        token = request.META.get("HTTP_CF_ACCESS_JWT_ASSERTION")
+        team_domain = settings.CLOUDFLARE_ACCESS_TEAM_DOMAIN
+        audience = settings.CLOUDFLARE_ACCESS_AUD
+
+        if not token or not team_domain or not audience:
+            return None
+
+        issuer = f"https://{team_domain}"
+        certs_url = f"{issuer}/cdn-cgi/access/certs"
+
+        try:
+            signing_key = jwt.PyJWKClient(certs_url).get_signing_key_from_jwt(token)
+            claims = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=["RS256"],
+                audience=audience,
+                issuer=issuer,
+                options={
+                    "require": ["exp", "iat", "aud"],
+                },
+            )
+        except jwt.PyJWTError as exc:
+            logger.warning(
+                "Rejected invalid Cloudflare Access assertion: %s",
+                type(exc).__name__,
+            )
+            return None
+
+        email = claims.get("email")
+        if not isinstance(email, str) or "@" not in email:
+            return None
+
+        email = email.strip().lower()
+
+        allowed_emails = settings.LEOLAND_ALLOWED_EMAILS
+        if not allowed_emails or email not in allowed_emails:
+            logger.warning("Rejected Cloudflare Access identity not allowed by LeoLand")
+            return None
+
+        return email
+
     def process_request(self, request):
-        email = request.GET.get('as_user') if settings.DEBUG else None
-        # Production fails closed until a real Cloudflare Access assertion
-        # is validated. Header names alone are not authentication evidence.
-        if settings.DEBUG and not email:
-            email = (
-                request.META.get('HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL')
-                or request.META.get('CF_ACCESS_AUTHENTICATED_USER_EMAIL')
-                or request.META.get('HTTP_X_FORWARDED_EMAIL')
-            )
-        # Persist chosen user (from ?as_user) in session so subpage links don't lose it
-        if settings.DEBUG and email and 'as_user' in request.GET:
-            request.session['as_user'] = email
-        if settings.DEBUG and not email:
-            email = request.session.get('as_user')
+        email = None
+
+        if settings.DEBUG:
+            email = request.GET.get("as_user")
+
+            if email and "as_user" in request.GET:
+                request.session["as_user"] = email
+            elif not email:
+                email = request.session.get("as_user")
+
+        else:
+            email = self._access_email(request)
+
         if not email:
-            # No email from header/param/session - redirect to chooser
-            if request.path not in ('/login/', '/manifest.json') and not request.path.startswith('/static/') and not request.path.startswith('/admin/') and not request.path.startswith('/api/'):
-                from django.shortcuts import redirect
-                return redirect('/login/')
-        if email:
-            User = get_user_model()
-            username = email.split('@')[0][:150]
-            user, created = User.objects.get_or_create(
-                email=email,
-                defaults={'username': username, 'is_active': True}
+            # /login/ is deliberately unavailable in production; allow its
+            # view to return the existing 404 rather than redirecting to itself.
+            if request.path == "/login/":
+                return None
+
+            # Only deliberately public bootstrap/static resources bypass
+            # application authentication. API and admin routes fail closed.
+            public_path = (
+                request.path == "/manifest.json"
+                or request.path.startswith("/static/")
             )
-            if created or not user.is_active:
-                user.is_active = True
-                user.save()
 
-            # Special case for Leo (and CGA students if wanted)
-            if email == 'leo.green@student.cga.school':
-                if not user.is_staff or not user.is_superuser:
-                    user.is_staff = True
-                    user.is_superuser = True
-                    user.save()
-                    logger.info(f"Promoted {email} to superuser/staff via CF Access")
+            if public_path:
+                return None
 
-            # Support for jon (the maintainer) on direct access or PWA
-            if email == 'jon@jon-trading.com':
-                if not user.is_staff or not user.is_superuser:
-                    user.is_staff = True
-                    user.is_superuser = True
-                    user.save()
-                    logger.info(f"Promoted {email} to superuser/staff")
+            if request.path.startswith("/api/"):
+                from django.http import JsonResponse
+                return JsonResponse(
+                    {"detail": "authentication_required"},
+                    status=401,
+                )
 
-            # Attach and login the user so admin and views see them as authenticated
-            user.backend = 'django.contrib.auth.backends.ModelBackend'
-            login(request, user)
-            request.META['REMOTE_USER'] = email  # for reference
-            # Set the CF header for consistency in views that read it directly
-            request.META['HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL'] = email
+            return redirect("/login/")
+
+        User = get_user_model()
+        username = email.split("@")[0][:150]
+
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                "username": username,
+                "is_active": True,
+            },
+        )
+
+        if created or not user.is_active:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+
+        # Administrator privilege is an application decision, separate from
+        # Cloudflare's decision to admit the user through Access.
+        admin_email = settings.LEOLAND_ADMIN_EMAIL
+        should_be_admin = bool(admin_email and email == admin_email)
+
+        if user.is_staff != should_be_admin or user.is_superuser != should_be_admin:
+            user.is_staff = should_be_admin
+            user.is_superuser = should_be_admin
+            user.save(update_fields=["is_staff", "is_superuser"])
+
+        user.backend = "django.contrib.auth.backends.ModelBackend"
+        login(request, user)
+
+        request.META["REMOTE_USER"] = email
+        request.META["HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL"] = email
 
         return None
