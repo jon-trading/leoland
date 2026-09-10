@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
 from .forms import SuggestionForm
 from .models import Suggestion, Station, Club, RollingStock, Match, RailPlan, LeagueEntry, ServiceType, Region
 
@@ -234,6 +235,9 @@ def readme_page(request):
     return render(request, "core/matchday_ops.html", ctx)
 
 def login_as(request):
+    if not settings.DEBUG:
+        from django.http import Http404
+        raise Http404
     if request.method == 'POST':
         email = request.POST.get('email', 'jon@jon-trading.com')
         return redirect(f'/play/?as_user={email}')

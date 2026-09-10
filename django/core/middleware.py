@@ -1,5 +1,6 @@
 import logging
 from django.contrib.auth import get_user_model, login
+from django.conf import settings
 from django.utils.deprecation import MiddlewareMixin
 
 logger = logging.getLogger(__name__)
@@ -11,7 +12,7 @@ class CloudflareAccessMiddleware(MiddlewareMixin):
     Headers like Cf-Access-Authenticated-User-Email will be present for authenticated users.
     """
     def process_request(self, request):
-        email = request.GET.get('as_user')  # allow ?as_user=... to override/switch (for direct access)
+        email = request.GET.get('as_user') if settings.DEBUG else None
         if not email:
             email = (
                 request.META.get('HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL')
@@ -19,9 +20,9 @@ class CloudflareAccessMiddleware(MiddlewareMixin):
                 or request.META.get('HTTP_X_FORWARDED_EMAIL')  # fallback if other proxy
             )
         # Persist chosen user (from ?as_user) in session so subpage links don't lose it
-        if email and 'as_user' in request.GET:
+        if settings.DEBUG and email and 'as_user' in request.GET:
             request.session['as_user'] = email
-        if not email:
+        if settings.DEBUG and not email:
             email = request.session.get('as_user')
         if not email:
             # No email from header/param/session - redirect to chooser
@@ -40,7 +41,7 @@ class CloudflareAccessMiddleware(MiddlewareMixin):
                 user.save()
 
             # Special case for Leo (and CGA students if wanted)
-            if email == 'leo.green@student.cga.school' or email.endswith('@student.cga.school'):
+            if email == 'leo.green@student.cga.school':
                 if not user.is_staff or not user.is_superuser:
                     user.is_staff = True
                     user.is_superuser = True
