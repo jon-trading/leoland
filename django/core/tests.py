@@ -37,6 +37,25 @@ class ProductionAuthenticationBoundaryTests(TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+    @override_settings(DEBUG=False)
+    def test_forged_cloudflare_email_header_does_not_authenticate(self):
+        response = self.client.get(
+            "/play/",
+            HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL="jon@jon-trading.com",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/login/")
+
+    @override_settings(DEBUG=False)
+    def test_forged_forwarded_email_header_does_not_authenticate(self):
+        response = self.client.get(
+            "/play/",
+            HTTP_X_FORWARDED_EMAIL="jon@jon-trading.com",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], "/login/")
+
+
 class DevelopmentAuthenticationConvenienceTests(TestCase):
     @override_settings(DEBUG=True)
     def test_as_user_remains_available_in_debug_mode(self):

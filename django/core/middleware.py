@@ -13,11 +13,13 @@ class CloudflareAccessMiddleware(MiddlewareMixin):
     """
     def process_request(self, request):
         email = request.GET.get('as_user') if settings.DEBUG else None
-        if not email:
+        # Production fails closed until a real Cloudflare Access assertion
+        # is validated. Header names alone are not authentication evidence.
+        if settings.DEBUG and not email:
             email = (
                 request.META.get('HTTP_CF_ACCESS_AUTHENTICATED_USER_EMAIL')
                 or request.META.get('CF_ACCESS_AUTHENTICATED_USER_EMAIL')
-                or request.META.get('HTTP_X_FORWARDED_EMAIL')  # fallback if other proxy
+                or request.META.get('HTTP_X_FORWARDED_EMAIL')
             )
         # Persist chosen user (from ?as_user) in session so subpage links don't lose it
         if settings.DEBUG and email and 'as_user' in request.GET:
