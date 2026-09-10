@@ -159,6 +159,11 @@ class Match(models.Model):
     away = models.ForeignKey(Club, on_delete=models.CASCADE, related_name='away_matches')
     home_goals = models.PositiveIntegerField(null=True, blank=True)
     away_goals = models.PositiveIntegerField(null=True, blank=True)
+    home_xg = models.FloatField(null=True, blank=True)
+    away_xg = models.FloatField(null=True, blank=True)
+    extra_time = models.BooleanField(default=False)
+    pens_home = models.PositiveIntegerField(null=True, blank=True)
+    pens_away = models.PositiveIntegerField(null=True, blank=True)
     rail_success = models.FloatField(default=0.0, help_text="0-1 from rail plan impact")
     played = models.BooleanField(default=False)
     played_at = models.DateTimeField(null=True, blank=True)
@@ -170,6 +175,42 @@ class Match(models.Model):
     def __str__(self):
         score = f"{self.home_goals}-{self.away_goals}" if self.played else "vs"
         return f"R{self.round} {self.home} {score} {self.away}"
+
+
+class FootballRating(models.Model):
+    """Per-club rating state for a canonical football season."""
+    season = models.ForeignKey("Season", on_delete=models.CASCADE, related_name="football_ratings")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="football_ratings")
+    overall = models.FloatField()
+    attack = models.FloatField()
+    defence = models.FloatField()
+    consistency = models.FloatField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("season", "club")
+        ordering = ["club__name"]
+
+
+class FootballRatingHistory(models.Model):
+    """Rating snapshot written after a played match."""
+    season = models.ForeignKey("Season", on_delete=models.CASCADE, related_name="football_rating_history")
+    match = models.ForeignKey(Match, on_delete=models.CASCADE, related_name="rating_history")
+    club = models.ForeignKey(Club, on_delete=models.CASCADE, related_name="football_rating_history")
+    overall = models.FloatField()
+    attack = models.FloatField()
+    defence = models.FloatField()
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["recorded_at", "id"]
+
+
+class FootballSimConfig(models.Model):
+    """Simulation configuration owned by PostgreSQL, not the legacy SQLite sandbox."""
+    season = models.OneToOneField("Season", on_delete=models.CASCADE, related_name="football_sim_config")
+    config = models.JSONField(default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
 
 
 class RailPlan(models.Model):

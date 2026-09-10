@@ -66,10 +66,12 @@ PLAN_SCHEMA = {
     ]
 }
 from .sim_helper import (
-    sim_match_with_rail, get_current_round_matches, record_results_for_round,
-    SEASON_ID, get_conn
+    sim_match_with_rail,
+    get_current_round_matches,
+    record_results_for_round,
+    ratings_snapshot,
+    SEASON_ID,
 )
-from league_app.engine import standings as engine_standings, matches_df as engine_matches_df, ratings_snapshot
 
 def game_landing(request):
     """Landing page: Play Online or Download App choice."""
@@ -83,7 +85,6 @@ def _build_game_context(request, initial_screen="dashboard"):
     all_regions = sorted(set(c.region for c in all_clubs if c.region))
 
     # Pull live state: fixtures from footy engine (for schedule/sim), standings from Django
-    conn = get_conn()
     fixtures, stage, rnd = get_current_round_matches(SEASON_ID)
     current_standings = [
         {
@@ -96,7 +97,7 @@ def _build_game_context(request, initial_screen="dashboard"):
             'Pts': le.points,
         }
         for le in LeagueEntry.objects.filter(season='2026-27').select_related('club')
-    ] or engine_standings(conn, SEASON_ID).to_dict("records")
+    ]
     if not current_standings:
         current_standings = [
             {"Team": "Northhaven Mariners", "P": 0, "W": 0, "D": 0, "L": 0, "GD": 0, "Pts": 0},
@@ -242,7 +243,6 @@ def login_as(request):
 @csrf_exempt
 def matchday_state(request):
     """JSON: current footy season round fixtures + standings + ratings snapshot."""
-    conn = get_conn()
     fixtures, stage, rnd = get_current_round_matches(SEASON_ID)
     stand = [
         {
@@ -255,8 +255,8 @@ def matchday_state(request):
             'Pts': le.points,
         }
         for le in LeagueEntry.objects.filter(season='2026-27').select_related('club')
-    ] or engine_standings(conn, SEASON_ID).to_dict("records")
-    rats = ratings_snapshot(conn, SEASON_ID).to_dict("records")
+    ]
+    rats = ratings_snapshot(SEASON_ID).to_dict("records")
     current_plans = {
         p.station.key: {
             'extra_units': p.extra_units,
@@ -285,7 +285,7 @@ def matchday_execute(request):
       - results: json list of {match_id, home_goals, away_goals}  (manual decide)
       - or use_sim=1 to let engine sim with rail
       - rail_plan: summary of success per station e.g. {"leoland_central": 0.7, "seven_ways": 0.4}
-    Records to footy engine DB, returns played summaries + new standings.
+    Records atomically to PostgreSQL, returns played summaries + new standings.
     """
     if request.method != "POST":
         return JsonResponse({"error": "POST only"}, status=405)
@@ -342,29 +342,8 @@ def matchday_execute(request):
 
     summaries, new_standings = record_results_for_round(SEASON_ID, stage, rnd, results, rail_impacts)
 
-    # Persist results and rail plans to Django models properly
-    for s in summaries:
-        home_club = Club.objects.filter(name=s['home']).first()
-        away_club = Club.objects.filter(name=s['away']).first()
-        if home_club and away_club:
-            hg, ag = 0, 0
-            if 'score' in s and '-' in str(s['score']):
-                try:
-                    hg, ag = map(int, str(s['score']).split('-'))
-                except:
-                    pass
-            m, _ = Match.objects.update_or_create(
-                season='2026-27',
-                round=rnd,
-                home=home_club,
-                away=away_club,
-                defaults={
-                    'home_goals': hg,
-                    'away_goals': ag,
-                    'rail_success': float(rail_impacts.get(s.get('station') or s.get('home', ''), 0.0)),
-                    'played': True,
-                }
-            )
+    # Match results, ratings and league standings are persisted atomically
+    # by record_results_for_round(). Rail plans remain a separate game input.
     # Save rail plans
     for st, bonus in rail_impacts.items():
         station = Station.objects.filter(key=st).first()
@@ -378,23 +357,6 @@ def matchday_execute(request):
                     'fans_delivered': int(bonus * 1200),
                 }
             )
-    # Update Django league entries from new standings
-    for row in new_standings.to_dict('records'):
-        club = Club.objects.filter(name=row.get('Team') or row.get('name')).first()
-        if club:
-            LeagueEntry.objects.update_or_create(
-                club=club, season='2026-27',
-                defaults={
-                    'played': row.get('P', 0),
-                    'won': row.get('W', 0),
-                    'drawn': row.get('D', 0),
-                    'lost': row.get('L', 0),
-                    'gf': row.get('GF', 0),
-                    'ga': row.get('GA', 0),
-                    'points': row.get('Pts', 0),
-                }
-            )
-
     return JsonResponse({
         "ok": True,
         "round": rnd,

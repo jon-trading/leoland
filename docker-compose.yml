@@ -38,8 +38,6 @@ services:
     container_name: leoland-django
     restart: unless-stopped
     working_dir: /app/django
-    volumes:
-      - leoland_data:/app/data/persistent
     ports:
       - "127.0.0.1:39512:8000"
     depends_on:
@@ -92,7 +90,6 @@ services:
 
 volumes:
   leoland_pgdata:
-  leoland_data:
 
 secrets:
   leoland_db_password:
